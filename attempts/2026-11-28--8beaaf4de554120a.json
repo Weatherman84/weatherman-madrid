@@ -1,0 +1,1 @@
+{"classification": "operational_attempt_not_forecast", "details": {"error_class": "ConnectTimeout"}, "reason": "model_source_unavailable", "recorded_at": "2026-11-28T14:55:55.773464+00:00", "run_id": "46157109013-1", "sha256": "a1867bdbdc51355132b480bb7cacc5bb1a3fbf6d5c08b059d0041f8bb55248e9", "target_date": "2026-11-28"}
