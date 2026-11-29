@@ -148,7 +148,14 @@ def build_portfolio_opportunities(journal: Mapping[str, Any]) -> list[dict[str, 
                 "estimated_edge": trade.get("estimated_edge", signal.get("conservative_rule_edge")),
                 "stake_usd": 1.0 if trade else None,
                 "representative_shadow_trade_id": trade.get("shadow_trade_id"),
+                "representative_signal_id": signal["signal_id"],
                 "entry_selection_method": "earliest_immutable_trade_in_opportunity",
+                "entry_market_freshness": snapshot.get("freshness"),
+                "entry_quote_source": snapshot.get("quote_source"),
+                "entry_snapshot_at": snapshot.get("snapshot_at"),
+                "entry_quote_age_minutes": snapshot.get("price_age_minutes"),
+                "entry_spread": snapshot.get("spread"),
+                "entry_depth_confirmed": False,
             }
         )
     return sorted(
@@ -573,12 +580,17 @@ def build_performance_views(journal: Mapping[str, Any]) -> dict[str, Any]:
     rule_diagnostics = []
     for rule_id, rows in sorted(rule_rows.items()):
         final = [row for row in rows if row["meteorological_status"] == FINAL_METAR_STATUS]
+        high_rows = list({r["opportunity_id"]: r for r in rows if r["opportunity_status"] == "HIGH INTEREST"}.values())
+        from .opportunity_diagnostics import cohort
+        selected_diagnostics = cohort(high_rows)
         rule_diagnostics.append(
             {
                 "rule_id": rule_id, "signals": len(rows), "meteorologically_completed": len(final),
                 "metar_hits": sum(row.get("metar_hit") is True for row in final),
                 "metar_accuracy": (sum(row.get("metar_hit") is True for row in final) / len(final)) if final else None,
                 "overlapping_signals": sum(row.get("overlapping_rule_count", 1) > 1 for row in rows),
+                "high_interest_positions": len(high_rows),
+                "high_interest_diagnostics": selected_diagnostics,
             }
         )
 
@@ -673,7 +685,9 @@ def build_performance_views(journal: Mapping[str, Any]) -> dict[str, Any]:
         and row["official_status"] == FINAL_MARKET_STATUS
     ]
 
+    from .opportunity_diagnostics import selected_cohort_diagnostics
     return {
+        "selected_cohort_diagnostics": selected_cohort_diagnostics(details),
         "portfolio_view_version": PORTFOLIO_VIEW_VERSION,
         "pnl_basis": "gross_shadow_unconfirmed_execution",
         "opportunities": details,
