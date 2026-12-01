@@ -1,0 +1,42 @@
+{
+  "protocol": {
+    "candidate_version": "bias_consistent_anchor_research_v1",
+    "research_only": true,
+    "automatic_promotion": false,
+    "automatic_execution": false,
+    "development_end_exclusive": "2026-11-15",
+    "retrospective_temporal_check_end_exclusive": "2026-11-29",
+    "retrospective_check_is_untouched": false,
+    "earliest_prospective_validation_target_date": "2026-11-30",
+    "anchor_gain": 0.8,
+    "anchor_cap_c": 2.0,
+    "bias_source": "raw_max_minus_frozen_corrected_max_for_each_original_model",
+    "counterfactual_anchor": "clip(original_anchor + 0.8 * weighted_bias, -2, 2)",
+    "center": "max(original_observed_max, original_pre_live_center + counterfactual_anchor)",
+    "sigma": "original_distribution_sigma_c_unchanged",
+    "cohort": "original_frozen_high_interest_positions_without_reselection",
+    "saturated_anchor": "not_replayable; never invent the uncapped residual",
+    "candidate_modal_roi": "not_identifiable_without_contemporaneous_other_bucket_quotes",
+    "time_alignment": "legacy timing retained in replay; same-observation-time correction requires raw curves",
+    "tunable_parameters_from_this_cohort": [],
+    "prospective_pairing": "exact original forecast input hash; no nearby-time substitution",
+    "candidate_predictions_must_precede_outcome": true,
+    "minimum_new_prospective_airport_days_per_release_scope": 30,
+    "prospective_metrics": [
+      "paired_multiclass_brier",
+      "selected_bucket_binary_brier",
+      "selected_bucket_log_loss",
+      "center_mae",
+      "reliability",
+      "coverage"
+    ],
+    "economic_release_requires": [
+      "entry_fee_schedule",
+      "executable_depth",
+      "decision_time_quote_provenance",
+      "new_bucket_prices",
+      "independent_selected_cohort_calibration"
+    ]
+  },
+  "canonical_protocol_sha256": "475394a9ca42f8730ec82b8a3e799a5b0fc360fba0f41752ca12fc1e1a84c2ce"
+}

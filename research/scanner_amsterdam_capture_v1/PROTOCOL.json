@@ -1,0 +1,28 @@
+{
+  "protocol": {
+    "version": "eham_paired_capture_v1",
+    "airport": "EHAM",
+    "earliest_target_date": "2026-12-02",
+    "candidate_protocol_sha256": "475394a9ca42f8730ec82b8a3e799a5b0fc360fba0f41752ca12fc1e1a84c2ce",
+    "research_only": true,
+    "automatic_execution": false,
+    "automatic_promotion": false,
+    "prediction_scope": "all_quality_eligible_checkpoints_without_high_interest_reselection",
+    "control": "frozen_producer_recomputed_on_identical_archived_weather_inputs",
+    "active_scanner_journal_identity": "not_claimed; independent paired research control",
+    "minimum_new_airport_days": 30,
+    "maximum_collection_seconds": 900,
+    "checkpoint_tolerance_minutes": 15,
+    "metar_maximum_age_minutes": 90,
+    "quote_maximum_age_seconds": 60,
+    "prediction_to_quote_maximum_seconds": 120,
+    "model_hours": "complete local target day; original fixed per-valid-hour 24h lead",
+    "time_alignment": "diagnostic only; v1 candidate retains frozen legacy timing",
+    "repeated_checkpoint": "first weather-valid recording wins before any quote is requested",
+    "failures": "append-only attempts; never forecasts or scored OOS days",
+    "economic_evidence": "all available buckets, raw depth, per-token fee response; no assumed fills",
+    "fees": "raw rate response is not a verified complete fee formula or realized net P&L",
+    "release": "manual assessment only; no automatic release at day 30"
+  },
+  "canonical_protocol_sha256": "ed7403d3f291bee6c361ebea20f2728e1e1226b25443ea7df76c8f693a8c5320"
+}

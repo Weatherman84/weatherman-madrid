@@ -1,0 +1,410 @@
+{
+  "classification": "retrospective_market_metadata_not_entry_snapshot",
+  "events": [
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-1-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-1-2026",
+      "retrieved_at": "2026-11-29T18:58:01.528267+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-02T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "6407501",
+          "slug": "highest-temperature-in-amsterdam-on-november-1-2026-13c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-02T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "b768d4dc7596a070832d69b6548737eceafc9fd169881c461bd2e75d920e3989",
+          "question_exact_bucket_c": 13
+        }
+      ],
+      "description_sha256": "b768d4dc7596a070832d69b6548737eceafc9fd169881c461bd2e75d920e3989",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-13-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-13-2026",
+      "retrieved_at": "2026-11-29T18:58:01.539080+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-14T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "6955246",
+          "slug": "highest-temperature-in-amsterdam-on-november-13-2026-11c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-14T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "06d41b39e4bff7a7aefa8c22d6d70bfa024ead261c883c44bfb56815af5602ac",
+          "question_exact_bucket_c": 11
+        }
+      ],
+      "description_sha256": "06d41b39e4bff7a7aefa8c22d6d70bfa024ead261c883c44bfb56815af5602ac",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-14-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-14-2026",
+      "retrieved_at": "2026-11-29T18:58:01.527358+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-15T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "6981310",
+          "slug": "highest-temperature-in-amsterdam-on-november-14-2026-9c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-15T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "2ec9cd5c9c1c02cf1c3e97ea72eef03111906b0fbeaddf48a8749f6a58740b70",
+          "question_exact_bucket_c": 9
+        }
+      ],
+      "description_sha256": "2ec9cd5c9c1c02cf1c3e97ea72eef03111906b0fbeaddf48a8749f6a58740b70",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-17-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-17-2026",
+      "retrieved_at": "2026-11-29T18:58:05.345350+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-18T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "7058450",
+          "slug": "highest-temperature-in-amsterdam-on-november-17-2026-14c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-18T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "42b9f534b0140fb2ff99b74da04cd4208d16c9e4bad5edecd43701fd8f440ea4",
+          "question_exact_bucket_c": 14
+        }
+      ],
+      "description_sha256": "42b9f534b0140fb2ff99b74da04cd4208d16c9e4bad5edecd43701fd8f440ea4",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-20-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-20-2026",
+      "retrieved_at": "2026-11-29T18:58:05.319350+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-21T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "7136570",
+          "slug": "highest-temperature-in-amsterdam-on-november-20-2026-9c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-21T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "5faee22c1111afb95ed99995174c55ceb4bf8c4d8900b4b624ed1da0d7df09ac",
+          "question_exact_bucket_c": 9
+        }
+      ],
+      "description_sha256": "5faee22c1111afb95ed99995174c55ceb4bf8c4d8900b4b624ed1da0d7df09ac",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-22-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-22-2026",
+      "retrieved_at": "2026-11-29T18:58:05.303508+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-23T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "7190539",
+          "slug": "highest-temperature-in-amsterdam-on-november-22-2026-9c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-23T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "c8c8c9368b1f02a5df5a445deb90bb3bb517d5ab6b8b953288d950f1d921eb3b",
+          "question_exact_bucket_c": 9
+        }
+      ],
+      "description_sha256": "c8c8c9368b1f02a5df5a445deb90bb3bb517d5ab6b8b953288d950f1d921eb3b",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-24-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-24-2026",
+      "retrieved_at": "2026-11-29T18:58:08.463291+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-25T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "7247455",
+          "slug": "highest-temperature-in-amsterdam-on-november-24-2026-4c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-25T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "ae9ea5fdddd3f5c6659ab7190958585be8324834bd09da9afa988f602f2158ff",
+          "question_exact_bucket_c": 4
+        }
+      ],
+      "description_sha256": "ae9ea5fdddd3f5c6659ab7190958585be8324834bd09da9afa988f602f2158ff",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-26-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-26-2026",
+      "retrieved_at": "2026-11-29T18:58:08.582088+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-27T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "7302895",
+          "slug": "highest-temperature-in-amsterdam-on-november-26-2026-2c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-27T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "2b8fcd9c2e55dc41c8ef60db60c436a6d6e1ae0e8162d68e8ddaee31f7a783d1",
+          "question_exact_bucket_c": 2
+        }
+      ],
+      "description_sha256": "2b8fcd9c2e55dc41c8ef60db60c436a6d6e1ae0e8162d68e8ddaee31f7a783d1",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-27-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-27-2026",
+      "retrieved_at": "2026-11-29T18:58:08.459286+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-28T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "7336885",
+          "slug": "highest-temperature-in-amsterdam-on-november-27-2026-2c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-28T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "e24df87ea7dbcabc1b3b645a7c393b422032bb9b538b16336738111574bedbac",
+          "question_exact_bucket_c": 2
+        }
+      ],
+      "description_sha256": "e24df87ea7dbcabc1b3b645a7c393b422032bb9b538b16336738111574bedbac",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-3-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-3-2026",
+      "retrieved_at": "2026-11-29T18:58:12.018817+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-04T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "6509540",
+          "slug": "highest-temperature-in-amsterdam-on-november-3-2026-12c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-04T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "9f6a380ce2e76ed78898ae08451511ca4a95acb24f06e133b4a6b3ace32c32d4",
+          "question_exact_bucket_c": 12
+        }
+      ],
+      "description_sha256": "9f6a380ce2e76ed78898ae08451511ca4a95acb24f06e133b4a6b3ace32c32d4",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-november-9-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-november-9-2026",
+      "retrieved_at": "2026-11-29T18:58:12.017636+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-10T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "6773048",
+          "slug": "highest-temperature-in-amsterdam-on-november-9-2026-11c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-11-10T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"1\", \"0\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "2e945dffc3b1a2eccc13661139b74c3c73b5c515328838d056e2f9aeae64c2c5",
+          "question_exact_bucket_c": 11
+        }
+      ],
+      "description_sha256": "2e945dffc3b1a2eccc13661139b74c3c73b5c515328838d056e2f9aeae64c2c5",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-october-21-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-october-21-2026",
+      "retrieved_at": "2026-11-29T18:58:11.939065+00:00",
+      "resolution_source": "https://www.weather.gov/wrh/timeseries?site=eham",
+      "markets": [
+        {
+          "id": "5914295",
+          "slug": "highest-temperature-in-amsterdam-on-october-21-2026-14c",
+          "resolutionSource": "https://www.weather.gov/wrh/timeseries?site=eham",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "93d17186bd9dc5394753ab88710ff56c5c9718d366aebdc9f00373cb759f2bea",
+          "question_exact_bucket_c": 14
+        }
+      ],
+      "description_sha256": "93d17186bd9dc5394753ab88710ff56c5c9718d366aebdc9f00373cb759f2bea",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": false,
+        "mentions_T_remark": false,
+        "mentions_half_up": false
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-october-22-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-october-22-2026",
+      "retrieved_at": "2026-11-29T18:58:17.223520+00:00",
+      "resolution_source": "https://www.weather.gov/wrh/timeseries?site=eham",
+      "markets": [
+        {
+          "id": "5958673",
+          "slug": "highest-temperature-in-amsterdam-on-october-22-2026-12c",
+          "resolutionSource": "https://www.weather.gov/wrh/timeseries?site=eham",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "da33b9506fa5ea5ea5e162bdf585d63126692675e9d533ec0311cd4cd5ad0fb6",
+          "question_exact_bucket_c": 12
+        }
+      ],
+      "description_sha256": "da33b9506fa5ea5ea5e162bdf585d63126692675e9d533ec0311cd4cd5ad0fb6",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": false,
+        "mentions_T_remark": false,
+        "mentions_half_up": false
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-october-26-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-october-26-2026",
+      "retrieved_at": "2026-11-29T18:58:17.251283+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-10-27T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "6107358",
+          "slug": "highest-temperature-in-amsterdam-on-october-26-2026-14c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-10-27T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "7195f3b611710db619d9e7c0f3fa016e7274711fb43e6f3a71fb585307bb853e",
+          "question_exact_bucket_c": 14
+        }
+      ],
+      "description_sha256": "7195f3b611710db619d9e7c0f3fa016e7274711fb43e6f3a71fb585307bb853e",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    },
+    {
+      "event": "highest-temperature-in-amsterdam-on-october-27-2026",
+      "source": "https://gamma-api.polymarket.com/events/slug/highest-temperature-in-amsterdam-on-october-27-2026",
+      "retrieved_at": "2026-11-29T18:58:17.303290+00:00",
+      "resolution_source": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-10-28T02:00:00Z&hours=30",
+      "markets": [
+        {
+          "id": "6175338",
+          "slug": "highest-temperature-in-amsterdam-on-october-27-2026-17c",
+          "resolutionSource": "https://aviationweather.gov/api/data/metar?ids=EHAM&format=raw&date=2026-10-28T02:00:00Z&hours=30",
+          "closed": true,
+          "umaResolutionStatus": "resolved",
+          "outcomePrices": "[\"0\", \"1\"]",
+          "outcomes": "[\"Yes\", \"No\"]",
+          "feesEnabled": true,
+          "description_sha256": "b44252233fc3ea1a886b308a6f5684b4c6ae68397beb95da767de7850d83787d",
+          "question_exact_bucket_c": 17
+        }
+      ],
+      "description_sha256": "b44252233fc3ea1a886b308a6f5684b4c6ae68397beb95da767de7850d83787d",
+      "settlement_terms_current": {
+        "mentions_EHAM": true,
+        "excludes_SPECI": true,
+        "mentions_T_remark": true,
+        "mentions_half_up": true
+      }
+    }
+  ]
+}
