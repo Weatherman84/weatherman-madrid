@@ -225,39 +225,34 @@ def portfolio_metrics(journal: Mapping[str, Any], *, as_of: datetime | None = No
     }
 
 
-def evidence_funnel(journal: Mapping[str, Any]) -> dict[str, Any]:
-    signals = journal.get("opportunity_signals", [])
-    markets = {row["signal_id"] for row in journal.get("market_snapshots", [])}
-    trades = journal.get("shadow_trades", [])
-    resolved = journal.get("shadow_resolutions", [])
-    counts = {
-        "hc_ab_triggers": len(signals),
-        "market_matches": sum(row["signal_id"] in markets for row in signals),
-        "fresh_quotes": sum(row.get("market_freshness") in {"fresh", "acceptable"} for row in signals),
-        "positive_edge": sum((row.get("conservative_rule_edge") or -1) > 0 for row in signals),
-        "shadow_trades": len(trades), "resolved": len(resolved),
-        "wins": sum(bool(row["win"]) for row in resolved),
-    }
-    today = datetime.now(timezone.utc).date().isoformat()
-    cutoff30 = (datetime.now(timezone.utc).date() - timedelta(days=29)).isoformat()
-    counts["today"] = _funnel_period(journal, lambda day: day == today)
-    counts["last_30_days"] = _funnel_period(journal, lambda day: day >= cutoff30)
-    counts["all"] = dict(counts)
-    counts["all"].pop("today", None)
-    counts["all"].pop("last_30_days", None)
-    return counts
-
-
-def _funnel_period(journal: Mapping[str, Any], includes) -> dict[str, int]:
-    signals = [row for row in journal.get("opportunity_signals", []) if includes(row["target_date"])]
-    signal_ids = {row["signal_id"] for row in signals}
-    markets = [row for row in journal.get("market_snapshots", []) if row["signal_id"] in signal_ids]
-    trades = [row for row in journal.get("shadow_trades", []) if row["signal_id"] in signal_ids]
-    trade_ids = {row["shadow_trade_id"] for row in trades}
-    resolved = [row for row in journal.get("shadow_resolutions", []) if row["shadow_trade_id"] in trade_ids]
-    return {"forecasts": len({(row["airport"], row["target_date"], row["checkpoint"]) for row in signals}),
-            "hc_ab_triggers": len(signals), "market_matches": len(markets),
-            "fresh_quotes": sum(row.get("freshness") in {"fresh", "acceptable"} for row in markets),
-            "positive_edge": sum((row.get("conservative_rule_edge") or -1) > 0 for row in signals),
-            "shadow_trades": len(trades), "resolved": len(resolved),
-            "wins": sum(bool(row["win"]) for row in resolved)}
+def evidence_funnel(journal: Mapping[str, Any], *, as_of: datetime | None = None) -> dict[str, Any]:
+    """Use the same deduplicated positions and official outcomes as Performance."""
+    from zoneinfo import ZoneInfo
+    from .opportunity_results import build_performance_views
+    performance = build_performance_views(journal)
+    rows = performance['opportunities']
+    reference = as_of or datetime.fromisoformat(str(journal.get('generated_at') or datetime.now(timezone.utc).isoformat()).replace('Z', '+00:00'))
+    if reference.tzinfo is None:
+        reference = reference.replace(tzinfo=timezone.utc)
+    airports = load_airport_config()['airports']
+    def current_day(row):
+        return reference.astimezone(ZoneInfo(airports[row['airport']]['timezone'])).date()
+    def counts(part):
+        positions = [r for r in part if r.get('position_eligible')]
+        resolved = [r for r in positions if r.get('position_settled')]
+        return {'forecasts': len(part), 'hc_ab_triggers': len(part),
+                'market_matches': sum(bool(r.get('market_id')) for r in part),
+                'fresh_quotes': sum(r.get('entry_market_freshness') in {'fresh', 'acceptable'} for r in part),
+                'positive_edge': sum(r.get('estimated_edge') is not None and float(r['estimated_edge']) > 0 for r in part),
+                'shadow_trades': len(positions), 'resolved': len(resolved),
+                'wins': sum(r.get('official_win') is True for r in resolved)}
+    all_counts = counts(rows)
+    return {**all_counts, 'all': all_counts,
+            'today': counts([r for r in rows if r['target_date'] == current_day(r).isoformat()]),
+            'last_30_days': counts([r for r in rows if (current_day(r)-timedelta(days=29)).isoformat() <= r['target_date'] <= current_day(r).isoformat()]),
+            'counting_unit': 'deduplicated_opportunity',
+            'resolution_basis': 'official_result_observations_same_as_performance',
+            'as_of': reference.isoformat(),
+            'legacy_raw_record_counts': {'signals': len(journal.get('opportunity_signals', [])),
+                                         'shadow_trades': len(journal.get('shadow_trades', [])),
+                                         'shadow_resolutions': len(journal.get('shadow_resolutions', []))}}

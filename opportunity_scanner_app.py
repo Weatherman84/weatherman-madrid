@@ -24,6 +24,9 @@ from weatherman.opportunity_scanner import (
     load_rule_pack,
 )
 from weatherman.opportunity_scanner_public import fetch_opportunity_scanner_journal
+from weatherman.opportunity_results import build_performance_views
+from weatherman.opportunity_portfolio import evidence_funnel
+from weatherman.opportunity_diagnostics_ui import render_selected_diagnostics
 
 
 st.set_page_config(page_title=f"{APP_NAME} · {APP_VERSION}", page_icon="🔭", layout="wide")
@@ -32,14 +35,14 @@ st.caption("v0.1-shadow · NUR RESEARCH · KEINE AUTOMATISCHE PROMOTION · KEINE
 
 
 STATUS_LABELS = {
-    "HIGH INTEREST": "Hohes Interesse",
+    "HIGH INTEREST": "Berechneter Preisvorteil · unbestätigt",
     "WATCH": "Beobachten",
     "NO TRADE": "Kein Trade",
     "NO SIGNAL": "Kein Signal",
     "DATA UNAVAILABLE": "Daten fehlen",
 }
 STATUS_ICONS = {
-    "HIGH INTEREST": "🟢",
+    "HIGH INTEREST": "🔵",
     "WATCH": "🟡",
     "NO TRADE": "🔴",
     "NO SIGNAL": "⚪",
@@ -175,6 +178,10 @@ def _local_payload(path: str) -> dict:
 url = os.getenv("OPPORTUNITY_SCANNER_JOURNAL_URL", "")
 local_path = os.getenv("OPPORTUNITY_SCANNER_JOURNAL_PATH", "")
 payload = fetch_opportunity_scanner_journal(url) if url else (_local_payload(local_path) if local_path else {})
+if payload:
+    # Refresh derived views only; the source journal and its immutable records are not changed.
+    payload = {**payload, "performance": build_performance_views(payload),
+               "evidence_funnel": evidence_funnel(payload)}
 airports = load_airport_config()["airports"]
 rule_pack = load_rule_pack()
 states = {row["airport"]: row for row in payload.get("airport_states", [])}
@@ -309,7 +316,7 @@ if page == "Heute":
             c2.metric("Top1-Wahrscheinlichkeit", _pct(forecast.get("top1_probability")))
             c3.metric("Historische Trefferquote", _pct(row["historical_rule_evidence"]["validation_accuracy"]))
             c4.metric("Marktpreis (Ask)", _pct(row.get("best_ask")))
-            c5.metric("Konservativer Edge", _pct(row.get("conservative_rule_edge")))
+            c5.metric("Geschätzter Edge · unbestätigt", _pct(row.get("conservative_rule_edge")))
             st.write("**Regel:**", row.get("rule_id") or "—")
             st.write("**Wetterregime:**", ", ".join(forecast.get("regimes", [])) or "—")
             st.write("**Erwarteter Peak:**", _datetime((forecast.get("expected_peak") or {}).get("expected_peak_local")))
@@ -324,7 +331,7 @@ elif page == "Ergebnisse & Performance":
         "und welches Brutto-Shadow-Ergebnis daraus entstanden wäre. Historische Tests werden nicht addiert."
     )
     st.info(
-        "High Interest bedeutet positiven geschätzten Preisvorteil bei erfüllten Filtern. "
+        "High Interest ist ein berechneter, noch unbestätigter Preisvorteil bei erfüllten Filtern. "
         "Es bedeutet nicht, dass ein einzelner Bucket mit hoher Sicherheit eintritt."
     )
     performance = payload.get("performance", {})
@@ -360,7 +367,7 @@ elif page == "Ergebnisse & Performance":
         )
         metric_cols[5].metric("Offener Einsatz", _money(summary.get("open_stake_usd")))
         st.caption(
-            "Endgültiger ROI enthält ausschließlich offiziell abgerechnete, deduplizierte Positionen. "
+            "Der Brutto-Papier-ROI enthält ausschließlich offiziell abgerechnete, deduplizierte Positionen. "
             "Gebühren und tatsächliche Ausführung sind nicht bestätigt; angezeigt wird ein Brutto-Shadow-Ergebnis."
         )
         if metar_n:
@@ -371,6 +378,8 @@ elif page == "Ergebnisse & Performance":
                 f"ROI {_pct(summary.get('meteorological_what_if_gross_roi'))}. "
                 "Diese Rechnung ist keine offizielle Marktperformance."
             )
+
+        render_selected_diagnostics(performance)
 
         st.subheader("Abdeckung aller sechs Airports")
         st.write(
@@ -541,6 +550,11 @@ elif page == "Ergebnisse & Performance":
         if diagnostic.empty:
             st.info("Noch keine auswertbaren Regelauslösungen.")
         else:
+            diagnostic["HI-Positionen"] = diagnostic["high_interest_positions"]
+            diagnostic["HI abgerechnet"] = diagnostic.high_interest_diagnostics.map(lambda d: d["paper"]["settled_positions"])
+            diagnostic["HI Gewinnquote"] = diagnostic.high_interest_diagnostics.map(lambda d: _pct(d["official"]["observed_rate"]))
+            diagnostic["HI Papier-P&L"] = diagnostic.high_interest_diagnostics.map(lambda d: _money(d["paper"]["gross_pnl_usd"]) if d["paper"]["settled_positions"] else "—")
+            diagnostic = diagnostic.drop(columns=["high_interest_diagnostics", "high_interest_positions"])
             diagnostic = diagnostic.rename(
                 columns={
                     "rule_id": "Regel", "signals": "Auslösungen",
@@ -619,12 +633,12 @@ elif page == "Ergebnisse & Performance":
         "Gesamt": funnel.get("all", {}),
     }
     stages = [
-        ("forecasts", "Prognosen mit passender Regel"),
-        ("hc_ab_triggers", "HC-A/B-Auslösungen"),
+        ("forecasts", "Deduplizierte Forecast-Opportunities"),
+        ("hc_ab_triggers", "HC-A/B-Opportunities"),
         ("market_matches", "Passende Bucket-Märkte"),
         ("fresh_quotes", "Ausreichend frische Marktpreise"),
         ("positive_edge", "Positiver konservativer Edge"),
-        ("shadow_trades", "Erfasste Shadow Trades"),
+        ("shadow_trades", "Deduplizierte High-Interest-Papierpositionen"),
         ("resolved", "Offiziell aufgelöst"),
         ("wins", "Gewonnen"),
     ]
@@ -632,6 +646,8 @@ elif page == "Ergebnisse & Performance":
     for key, label in stages:
         funnel_rows.append({"Stufe": label, **{period: values.get(key, 0) for period, values in periods.items()}})
     st.dataframe(pd.DataFrame(funnel_rows), hide_index=True, width="stretch")
+    st.caption("Funnel und Performance verwenden dieselben deduplizierten Positionen und offiziellen Ergebnisbeobachtungen. "
+               "Rohe Signal-/Trade-Datensätze mit Regelüberschneidungen werden separat gezählt.")
 
 
 elif page == "Regellogik":
