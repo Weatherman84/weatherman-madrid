@@ -1,0 +1,49 @@
+{
+  "created_at": "2026-11-29T19:15:12.290497+00:00",
+  "research_only": true,
+  "automatic_promotion": false,
+  "automatic_execution": false,
+  "base_commit": "cf11b3d97f0f49c47c99f43905a0bb5c1b011483",
+  "source": {
+    "workflow_run": 46281308217,
+    "artifact_id": 15317704524,
+    "artifact_zip_sha256": "aa5391d54ae53aaa3b6b525317ff4194dcc56978a7c65071c47ce190a71fef9b",
+    "journal_generated_at": "2026-11-29T15:58:15.431988+00:00",
+    "decompressed_journal_sha256": "d3a12f6164120f395b07d38264449ff782fa91fde6a0b359230eb94e2cef10a3"
+  },
+  "files": {
+    "PROTOCOL.json": {
+      "bytes": 1897,
+      "sha256": "4eef3d29d8bc37df17ed5930c9f6019a538af1c29315b85f36609e7668595054"
+    },
+    "REPORT.md": {
+      "bytes": 19938,
+      "sha256": "25a50c0405a6351e25e9f0a5abd8c0b255f91f2a83330cc70899f720d659918c"
+    },
+    "frozen_sources.json": {
+      "bytes": 726,
+      "sha256": "976f887e23c6ae3aa5e358511372ab97b49798666b81b75fb57c05d4191a6202"
+    },
+    "inputs/eham-market-metadata-2026-11-29.json": {
+      "bytes": 18950,
+      "sha256": "fb9d799f61e9f5b7e2ba14374dc0ec4f0a08a38413ca60c379c50117976c40d3"
+    },
+    "inputs/journal-2026-11-29.json.gz": {
+      "bytes": 146318,
+      "sha256": "d2539ddbbd5b1477d334980f5c00b6a158d8a146e61e6616b4451b1d8b5fb56d"
+    },
+    "results/analysis.json": {
+      "bytes": 137976,
+      "sha256": "5ca553c62ed4d069acf8e6f7d1efa1742dc737a2ace3995ff2edcbbd284483c9"
+    },
+    "results/cases.csv": {
+      "bytes": 9378,
+      "sha256": "006d737b4364d70f964d2a1ff394de28122778fcaf24223ec1c8a6408338a6ea"
+    }
+  },
+  "implementation_sha256": {
+    "src/weatherman/opportunity_candidate.py": "949e836dcaefac2b95425bdad8b99007284f15a784541c8e5d080802a5fee0f2",
+    "scripts/analyze_opportunity_scanner.py": "7e49860bb150b1acae197e6bc677db75a7ecb660a16e0c3133acdbafa16fbb2f",
+    "scripts/record_opportunity_candidate.py": "6ccd8c08cc19597ebddcd6eb413f9f4603114a3d426e8aab5238c9da27bc1eff"
+  }
+}

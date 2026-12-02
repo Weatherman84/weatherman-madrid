@@ -1,0 +1,25 @@
+{
+  "created_on": "2026-12-01",
+  "status": "prepared_not_activated",
+  "base_main_commit": "cf11b3d97f0f49c47c99f43905a0bb5c1b011483",
+  "capture_protocol_sha256": "ed7403d3f291bee6c361ebea20f2728e1e1226b25443ea7df76c8f693a8c5320",
+  "research_only": true,
+  "automatic_execution": false,
+  "automatic_promotion": false,
+  "frozen_files": {
+    "src/weatherman/opportunity_feed.py": "69339f641703af47ef4020e8fae291ac4d951d73d2a4b1ffbbaf071fb2ac3e08",
+    "src/weatherman/opportunity_scanner.py": "2b8126a5f2dcef6c810e488989c0eae68594734f2e11110973b4bd045f54da34",
+    "src/weatherman/opportunity_store.py": "ee75956212e946ff96fe476d5412c68b25078de4f142c37ff338dd6297274c73",
+    "src/weatherman/data/frozen_opportunity_rule_set_v1.json": "eac98339693550d66cbe02a4cacd109c42085a0b616cd32238cf1773e3863b6c",
+    "src/weatherman/data/opportunity_scanner_policy_v1.json": "796c98737b98ace661d734f8ed78e4aada6823e158cb55c2e7b4f6786935ffa7",
+    "src/weatherman/data/opportunity_scanner_calibration_seed_v1.json": "7432cf7aae3b55aa7593431c539f6ac049dee79527fb7bc624d3d641d1a35502",
+    "src/weatherman/opportunity_candidate.py": "949e836dcaefac2b95425bdad8b99007284f15a784541c8e5d080802a5fee0f2",
+    "src/weatherman/opportunity_capture.py": "959861b001962c9cbd0d59b5fa1e310cf5af47f1691209fdd2d7c874a67f360d",
+    "src/weatherman/providers.py": "56b2605cc551f47558bb1b3536baf113d294ccb97eb107acd72157429ca585b9",
+    "src/weatherman/data/opportunity_scanner_airports_v1.json": "6cb816c44a83d64ee1db33c1dd9e6a16ec130e024a362bb0f78e615583d2eb88",
+    "src/weatherman/data/opportunity_scanner_peak_seed_v1.json": "02d2d8cacda2a034d3118669443240c8e4eb65f2af051126c11b5b67a0e46dc1",
+    "scripts/capture_amsterdam_candidate.py": "76554cae9af792ea4bad9da9acc6f19bd15fe4ecc80b1690275800ba06e6a215",
+    "scripts/summarize_amsterdam_capture.py": "9a503b82b141b860afabe0e6228ab0da44cb28e2437fe86e5c6f3b5ac46ca66e",
+    "research/scanner_amsterdam_capture_v1/PROTOCOL.json": "119cb0501da4b6c4b2a91d8ad45d5baf01eee323d103f783ffd4b3a6f58d0b9e"
+  }
+}

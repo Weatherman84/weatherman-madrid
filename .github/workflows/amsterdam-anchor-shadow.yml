@@ -1,0 +1,93 @@
+name: 17 - Amsterdam paired anchor research capture
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/amsterdam-anchor-shadow.yml"
+      - "scripts/run_amsterdam_capture.py"
+      - "scripts/amsterdam_capture_gate.py"
+      - "src/weatherman/opportunity_capture_operations.py"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["13 - Build opportunity scanner causal feed"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "*/5 8-17 * * *"
+    - cron: "50 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amsterdam-paired-anchor-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check out separate append-only evidence branch
+        uses: actions/checkout@v6
+        with:
+          ref: amsterdam-anchor-shadow-data
+          path: capture-store
+      - name: Check actual clock and missing slots
+        id: gate
+        run: python scripts/amsterdam_capture_gate.py --store capture-store >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.due == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.gate.outputs.due == 'true'
+        run: pip install -e .
+      - name: Plan or record real current inputs; never backfill
+        id: record
+        if: steps.gate.outputs.due == 'true'
+        continue-on-error: true
+        run: python -m scripts.run_amsterdam_capture --store capture-store
+      - name: Preserve new evidence even after a source failure
+        if: always() && steps.gate.outputs.due == 'true'
+        working-directory: capture-store
+        run: |
+          set -euo pipefail
+          for folder in predictions markets attempts operations plans; do
+            if [[ -d "$folder" ]]; then
+              if [[ -n "$(git diff --name-only -- "$folder")" ]]; then
+                echo "Refusing to replace previous evidence" >&2
+                exit 1
+              fi
+              git add -- "$folder"
+            fi
+          done
+          if [[ -n "$(git diff --name-only -- activation.json README.md)" ]]; then
+            echo "Refusing changes to activation record" >&2
+            exit 1
+          fi
+          if [[ -f journal.json ]]; then git add -- journal.json; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Append Amsterdam research capture evidence"
+          git push origin HEAD:amsterdam-anchor-shadow-data
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.due == 'true'
+        with:
+          name: amsterdam-capture-status-${{ github.run_id }}
+          path: |
+            capture-store/journal.json
+            capture-store/activation.json
+          retention-days: 30
+      - name: Report rejected operation after saving its evidence
+        if: steps.record.outcome == 'failure'
+        run: exit 2

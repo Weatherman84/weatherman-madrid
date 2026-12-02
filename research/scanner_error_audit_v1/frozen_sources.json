@@ -1,0 +1,8 @@
+{
+  "src/weatherman/opportunity_feed.py": "69339f641703af47ef4020e8fae291ac4d951d73d2a4b1ffbbaf071fb2ac3e08",
+  "src/weatherman/opportunity_scanner.py": "2b8126a5f2dcef6c810e488989c0eae68594734f2e11110973b4bd045f54da34",
+  "src/weatherman/opportunity_store.py": "ee75956212e946ff96fe476d5412c68b25078de4f142c37ff338dd6297274c73",
+  "src/weatherman/data/frozen_opportunity_rule_set_v1.json": "eac98339693550d66cbe02a4cacd109c42085a0b616cd32238cf1773e3863b6c",
+  "src/weatherman/data/opportunity_scanner_policy_v1.json": "796c98737b98ace661d734f8ed78e4aada6823e158cb55c2e7b4f6786935ffa7",
+  "src/weatherman/data/opportunity_scanner_calibration_seed_v1.json": "7432cf7aae3b55aa7593431c539f6ac049dee79527fb7bc624d3d641d1a35502"
+}
