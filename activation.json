@@ -1,0 +1,16 @@
+{
+  "schema_version": "eham_capture_activation_v1",
+  "enabled": true,
+  "airport": "EHAM",
+  "automatic_collection": true,
+  "activated_at": "2026-12-02T21:46:22.863359+00:00",
+  "first_target_date": "2026-12-03",
+  "capture_protocol_sha256": "ed7403d3f291bee6c361ebea20f2728e1e1226b25443ea7df76c8f693a8c5320",
+  "candidate_protocol_sha256": "475394a9ca42f8730ec82b8a3e799a5b0fc360fba0f41752ca12fc1e1a84c2ce",
+  "minimum_new_airport_days": 30,
+  "research_only": true,
+  "automatic_execution": false,
+  "automatic_promotion": false,
+  "authorization": "User requested live publication and activation on 2026-12-02",
+  "source_commit": "738123b89cd9d7035055bf8136a6c0753d1288d4"
+}
