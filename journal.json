@@ -18,7 +18,7 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 0,
-  "generated_at": "2026-12-02T21:48:03.307656+00:00",
+  "generated_at": "2026-12-03T06:10:48.911527+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
@@ -36,7 +36,7 @@
     "unique_eham_recorded_days": 0
   },
   "last_operation": {
-    "status": "armed_before_first_target",
+    "status": "no_unrecorded_slot_in_window",
     "trades": 0
   },
   "missed_slots": 0,
@@ -44,12 +44,49 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 0,
-  "planned_slots": [],
+  "pending_slots": 4,
+  "planned_slots": [
+    {
+      "checkpoint": "W60 Peak -120m",
+      "checkpoint_local": "2026-12-03T14:55:00+01:00",
+      "checkpoint_utc": "2026-12-03T13:55:00+00:00",
+      "minutes_before_expected_peak": 120,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-03"
+    },
+    {
+      "checkpoint": "W60 Peak -90m",
+      "checkpoint_local": "2026-12-03T15:25:00+01:00",
+      "checkpoint_utc": "2026-12-03T14:25:00+00:00",
+      "minutes_before_expected_peak": 90,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-03"
+    },
+    {
+      "checkpoint": "W60 Peak -60m",
+      "checkpoint_local": "2026-12-03T15:55:00+01:00",
+      "checkpoint_utc": "2026-12-03T14:55:00+00:00",
+      "minutes_before_expected_peak": 60,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-03"
+    },
+    {
+      "checkpoint": "W60 Peak -30m",
+      "checkpoint_local": "2026-12-03T16:25:00+01:00",
+      "checkpoint_utc": "2026-12-03T15:25:00+00:00",
+      "minutes_before_expected_peak": 30,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-03"
+    }
+  ],
   "recorded_slots": 0,
   "research_only": true,
   "schema_version": "eham_capture_operations_v1",
   "scored_oos_days": 0,
-  "status": "ARMED",
+  "status": "ACTIVE_RESEARCH_COLLECTION",
   "trades": 0
 }
