@@ -124,6 +124,12 @@ def table_view_for_target(target, bundle=None, live=None):
             coverage = live.get("recording_coverage", {})
             attempts = [a for a in live.get("capture_attempts", []) if a["target_date"] == day]
             reason = capture_reason_label(attempts[-1]["reason"]) if attempts else INCIDENT_REASONS.get(day, "reason not recorded")
+            if attempts:
+                latest = attempts[-1]
+                attempt_time = instant(latest['recorded_at']).astimezone(ZONE).strftime('%H:%M:%S')
+                detail = latest.get('details', {})
+                extra = ', '.join(str(detail[k]) for k in ('model', 'error_class', 'http_status') if k in detail)
+                reason += f"; attempt {attempt_time} Madrid" + (f"; {extra}" if extra else '')
             if isinstance(coverage, dict) and day in coverage.get("missing_days", []):
                 return {"status": "missed_checkpoint", "target_date": day, "record": None,
                         "live_available": False, "probabilities": {},
@@ -236,6 +242,8 @@ def capture_reason_label(reason):
         "latest_run_too_old": "latest model cycle is older than 48 hours",
         "stale_metar": "no sufficiently fresh METAR",
         "model_source_unavailable": "weather model source unavailable",
+        "insufficient_capture_time": "source preparation started too late for the pre-16:00 cutoff",
+        "model_updated_before_capture": "latest model cycle changed after preparation; fresh fetch required",
         "incomplete_local_day": "local-day hourly curve incomplete",
         "daily_hourly_maximum_mismatch": "daily maximum differs from hourly maximum",
         "latest_matched_run_has_incomplete_hourly_day": "matching hourly day is incomplete",
