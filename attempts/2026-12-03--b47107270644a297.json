@@ -1,0 +1,1 @@
+{"classification": "operational_attempt_not_forecast", "details": {"model": "ecmwf_ifs025"}, "reason": "insufficient_capture_time", "recorded_at": "2026-12-03T14:59:30.990820+00:00", "run_id": "47133009415-1", "sha256": "0713318d8f6e2a8da4d945d421b4aef411a61d397cffad076b164fdc99537e95", "target_date": "2026-12-03"}
