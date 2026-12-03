@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/madrid-v11-shadow.yml"
       - "scripts/record_madrid_late_shadow.py"
+      - "src/weatherman/madrid_hourly_inputs.py"
+      - "src/weatherman/madrid_capture_schedule.py"
   workflow_dispatch:
     inputs:
       mode:
@@ -21,6 +23,7 @@ on:
     branches: [main]
   schedule:
     # Both DST offsets. No backfill when GitHub delivers a trigger too late.
+    - cron: "35,40,45 13,14 * * *"
     - cron: "50,55 13,14 * * *"
     - cron: "12,32 14,15 * * *"
     - cron: "15 5,6 * * *"
@@ -36,7 +39,7 @@ jobs:
   shadow:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 22
     permissions:
       contents: write
     steps:
@@ -50,7 +53,7 @@ jobs:
           from datetime import datetime
           from zoneinfo import ZoneInfo
           now = datetime.now(ZoneInfo("Europe/Madrid"))
-          due = ((now.hour == 15 and now.minute >= 50) or 6 <= now.hour < 9
+          due = ((now.hour == 15 and now.minute >= 35) or 6 <= now.hour < 9
                  or (now.hour == 16 and now.minute >= 10))
           due = due or os.environ['MODE'] == 'audit'
           print(f"due={'true' if due else 'false'}")
@@ -81,7 +84,7 @@ jobs:
         if: steps.gate.outputs.due == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          V11_INPUT_SOURCE: live_open_meteo_coherent_day_v2
+          V11_INPUT_SOURCE: live_open_meteo_hourly_max_day_v3
           MODE: ${{ github.event_name == 'push' && 'audit' || inputs.mode || 'auto' }}
         run: python scripts/record_madrid_late_shadow.py --store shadow-store --mode "$MODE"
       - name: Publish decisions without replacing any previous file
@@ -89,6 +92,7 @@ jobs:
         working-directory: shadow-store
         run: |
           git add -- journal.json
+          if [[ -f source-health-latest.json ]]; then git add -- source-health-latest.json; fi
           for folder in decisions outcomes attempts; do
             if [[ -d "$folder" ]]; then
               if [[ -n "$(git diff --name-only -- "$folder")" ]]; then
@@ -108,7 +112,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: madrid-v11-prospective-shadow-${{ github.run_id }}
-          path: shadow-store/journal.json
+          path: |
+            shadow-store/journal.json
+            shadow-store/source-health-latest.json
           retention-days: 30
       - name: Fail visibly after preserving a rejected capture
         if: steps.capture.outcome == 'failure'

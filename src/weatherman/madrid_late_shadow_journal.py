@@ -28,11 +28,14 @@ def validate_decision(record):
             or record.get("airport") != "LEMD" or record.get("checkpoint") != CHECKPOINT
             or record.get("research_only") is not True or record.get("automatic_promotion") is not False
             or record.get("automatic_execution") is not False
-            or record.get("input_source_class") not in {"live_point_in_time_composite_v1", "live_open_meteo_coherent_day_v2"}):
+            or record.get("input_source_class") not in {"live_point_in_time_composite_v1", "live_open_meteo_coherent_day_v2", "live_open_meteo_hourly_max_day_v3"}):
         raise ValueError("Invalid Shadow identity/safety flags")
     if record["input_source_class"] == "live_open_meteo_coherent_day_v2":
         from .madrid_coherent_inputs import validate_bundle
         validate_bundle(record["inputs"])
+    if record["input_source_class"] == "live_open_meteo_hourly_max_day_v3":
+        from .madrid_hourly_inputs import validate_bundle
+        validate_bundle({**record["inputs"], 'captured_at': record['captured_at']})
     cut = cutoff(record["target_date"])
     if (instant(record["checkpoint_at"]) != cut or not capture_due(record["captured_at"])
             or cutoff(instant(record["captured_at"]).astimezone(ZONE).date()) != cut
