@@ -18,7 +18,7 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 2,
-  "generated_at": "2026-12-04T15:16:17.623360+00:00",
+  "generated_at": "2026-12-04T23:30:35.980483+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
@@ -39,10 +39,7 @@
     "unique_eham_recorded_days": 2
   },
   "last_operation": {
-    "prediction_sha256": "26adb616637ce42c6db1873145dba636ad0fcf0097d66cf7ec91c25f38edba55",
-    "quotes": 11,
-    "release_recommendation": "NO_RELEASE",
-    "status": "paired_weather_prediction",
+    "status": "no_unrecorded_slot_in_window",
     "trades": 0
   },
   "missed_slots": 0,
@@ -50,7 +47,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 0,
+  "pending_slots": 4,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -123,6 +120,42 @@
       "prediction_sha256": "26adb616637ce42c6db1873145dba636ad0fcf0097d66cf7ec91c25f38edba55",
       "status": "recorded",
       "target_date": "2026-12-04"
+    },
+    {
+      "checkpoint": "W60 Peak -120m",
+      "checkpoint_local": "2026-12-05T14:55:00+01:00",
+      "checkpoint_utc": "2026-12-05T13:55:00+00:00",
+      "minutes_before_expected_peak": 120,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-05"
+    },
+    {
+      "checkpoint": "W60 Peak -90m",
+      "checkpoint_local": "2026-12-05T15:25:00+01:00",
+      "checkpoint_utc": "2026-12-05T14:25:00+00:00",
+      "minutes_before_expected_peak": 90,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-05"
+    },
+    {
+      "checkpoint": "W60 Peak -60m",
+      "checkpoint_local": "2026-12-05T15:55:00+01:00",
+      "checkpoint_utc": "2026-12-05T14:55:00+00:00",
+      "minutes_before_expected_peak": 60,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-05"
+    },
+    {
+      "checkpoint": "W60 Peak -30m",
+      "checkpoint_local": "2026-12-05T16:25:00+01:00",
+      "checkpoint_utc": "2026-12-05T15:25:00+00:00",
+      "minutes_before_expected_peak": 30,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-05"
     }
   ],
   "recorded_slots": 8,
