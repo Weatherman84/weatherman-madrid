@@ -18,16 +18,16 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 3,
-  "generated_at": "2026-12-05T14:12:46.970559+00:00",
+  "generated_at": "2026-12-05T14:40:41.046812+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
     "interpretation": "recorded weather pairs only; outcomes and activation slot plan not supplied",
     "invalid_archives": 0,
     "minimum_days_alone_is_release": false,
-    "paired_predictions": 10,
+    "paired_predictions": 11,
     "planned_slot_coverage": null,
-    "predictions_without_complete_market_data": 10,
+    "predictions_without_complete_market_data": 11,
     "predictions_without_market_archive": 0,
     "recorded_dates": [
       "2026-12-03",
@@ -40,7 +40,7 @@
     "unique_eham_recorded_days": 3
   },
   "last_operation": {
-    "prediction_sha256": "7ab8793843d6fe7347ea2d5c22545c024a6c38bc7776a6be8e017c41a3725265",
+    "prediction_sha256": "65a40043babfbde82ec25f9c8ad5f8955366e297c2695521f7e5e5a994456b6f",
     "quotes": 11,
     "release_recommendation": "NO_RELEASE",
     "status": "paired_weather_prediction",
@@ -51,7 +51,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 2,
+  "pending_slots": 1,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -148,8 +148,8 @@
       "checkpoint_local": "2026-12-05T15:55:00+01:00",
       "checkpoint_utc": "2026-12-05T14:55:00+00:00",
       "minutes_before_expected_peak": 60,
-      "prediction_sha256": null,
-      "status": "pending",
+      "prediction_sha256": "65a40043babfbde82ec25f9c8ad5f8955366e297c2695521f7e5e5a994456b6f",
+      "status": "recorded",
       "target_date": "2026-12-05"
     },
     {
@@ -162,7 +162,7 @@
       "target_date": "2026-12-05"
     }
   ],
-  "recorded_slots": 10,
+  "recorded_slots": 11,
   "research_only": true,
   "schema_version": "eham_capture_operations_v1",
   "scored_oos_days": 0,
