@@ -1,0 +1,1 @@
+{"classification": "operational_attempt_not_forecast", "details": {"error_class": "HTTPStatusError"}, "reason": "model_source_unavailable", "recorded_at": "2026-12-06T14:58:18.625113+00:00", "run_id": "47663944221-1", "sha256": "62019ca8679957b81553d193d82ce032b15142a0ded0dd1ca69363c6016bbaaf", "target_date": "2026-12-06"}
