@@ -48,7 +48,7 @@ AIRPORT = "LEMD"
 AIRPORT_TIMEZONE = "Europe/Madrid"
 ANALOG_GATE_START = date(2026, 8, 31)
 ENGINE_BASELINE = "v10.7.11"
-EXPORT_SCHEMA_VERSION = "1.3"
+EXPORT_SCHEMA_VERSION = "1.4"
 FIXED_CHECKPOINT_LABELS = (
     "D-1 Evening @20:00",
     "D0 Morning @09:00",
@@ -1060,6 +1060,8 @@ def build_daily_analysis_export(
     from .shadow_capture_health import checkpoint_recording_health
     payload["checkpoint_recording_health"] = checkpoint_recording_health(
         payload["checkpoints"], generated_at=generated, target_date=local_today)
+    from .model_checkpoint_audit import build_model_checkpoint_audit
+    payload["model_checkpoint_audit"] = build_model_checkpoint_audit(payload)
     return _sanitize_public_value(payload)
 
 

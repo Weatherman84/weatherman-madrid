@@ -1,0 +1,37 @@
+[
+  {
+    "file": "2026-11-12.json",
+    "url": "https://weatherman-madrid-scheduler.stefan-fleck.workers.dev/daily-analysis/2026-11-12.json",
+    "bytes": 2234462,
+    "sha256": "290cfae1cf2146f1037b5165ebdf0654a90404954dc6c084abbef36237e3fa6d",
+    "generated_at": "2026-11-13T01:14:19.273306+00:00"
+  },
+  {
+    "file": "2026-11-18.json",
+    "url": "https://weatherman-madrid-scheduler.stefan-fleck.workers.dev/daily-analysis/2026-11-18.json",
+    "bytes": 2319577,
+    "sha256": "29b1ae1c9b376efa41aa8f30afc33b63204eca34c84edd0e963b2cfd998ac270",
+    "generated_at": "2026-11-19T01:56:07.571915+00:00"
+  },
+  {
+    "file": "2026-11-24.json",
+    "url": "https://weatherman-madrid-scheduler.stefan-fleck.workers.dev/daily-analysis/2026-11-24.json",
+    "bytes": 2333729,
+    "sha256": "af69d0cb757e5f3560a364efdaa41565ea9d1027131be553b0a44a0531a6b04f",
+    "generated_at": "2026-11-25T03:36:32.236069+00:00"
+  },
+  {
+    "file": "2026-11-30.json",
+    "url": "https://weatherman-madrid-scheduler.stefan-fleck.workers.dev/daily-analysis/2026-11-30.json",
+    "bytes": 2810193,
+    "sha256": "8ee0f3d05120fb2eb9e40f7174b369b9c963d0bfc1d9b9ffc99b6363de096068",
+    "generated_at": "2026-12-01T09:27:35.506069+00:00"
+  },
+  {
+    "file": "2026-12-06.json",
+    "url": "https://weatherman-madrid-scheduler.stefan-fleck.workers.dev/daily-analysis/2026-12-06.json",
+    "bytes": 2860342,
+    "sha256": "2660ed3095c8041ee8469266820428272d40c527fe66d487f12145353430331e",
+    "generated_at": "2026-12-07T01:57:55.548498+00:00"
+  }
+]

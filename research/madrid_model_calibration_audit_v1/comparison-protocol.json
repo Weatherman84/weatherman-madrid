@@ -1,0 +1,33 @@
+{
+  "protocol_version": "madrid-full-champion-bias-gfs-v1-draft",
+  "research_only": true,
+  "automatic_promotion": false,
+  "automatic_execution": false,
+  "airport": "LEMD",
+  "development_evidence_window": {"start": "2026-11-07", "end": "2026-12-06", "untouched_validation": false},
+  "primary_metrics": ["modal_bucket_accuracy", "multiclass_brier_score", "log_loss"],
+  "probability_diagnostics": ["reliability_by_probability_bin_with_n", "ece_with_fixed_bins", "interval_coverage"],
+  "reliability_bin_edges": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+  "secondary_metrics": ["top2_accuracy", "mae_c", "bias_c"],
+  "checkpoints_evaluated_separately": ["D-1 Evening @20:00", "D0 Morning @09:00", "First Live @12:00", "Late Live @16:00"],
+  "rolling_bias_candidates_development_only": {"lookback_calendar_days": [30, 60, 90], "shrinkage_n_plus": 12, "minimum_train_days": 20},
+  "comparison_matrix": [
+    {"bias": "recorded_production", "gfs": "included"},
+    {"bias": "recorded_production", "gfs": "excluded"},
+    {"bias": "development_selected_then_frozen_rolling", "gfs": "included"},
+    {"bias": "development_selected_then_frozen_rolling", "gfs": "excluded"}
+  ],
+  "full_champion_requirement": "Rerun all model weighting/outlier/cluster decisions, live METAR, hourly curves, TAF, regimes, prior locks and final probability conditioning; removing GFS only from a final mean is invalid.",
+  "gfs_removal_scope": "Remove gfs_global from forecast and hourly input paths and model-dependent training/weighting/regime computations. Recompute the full canonical Champion in isolation with unchanged remaining inputs and engine bytes.",
+  "paired_cohort": "Identical valid cases for all four candidates, with explicit counts of dropped cases and reasons; report additional per-pair coverage separately.",
+  "ground_truth": "Final Stored-METAR station bucket only. AEMET physical Tmax and market resolution remain separate.",
+  "modal_scoring": "Use argmax of final exported bucket probabilities, never rounded mean. Deterministic tie break: smaller numeric bucket; preserve declared implementation policy.",
+  "brier_scoring": "Sum over union of all predicted buckets and actual bucket; no unreported category averaging.",
+  "log_loss": "Negative natural log of probability assigned to actual bucket. Zero probability is infinite loss; report zero-count and optional separately labeled epsilon sensitivity (1e-12), never silently clip primary loss.",
+  "causal_training": "Use only training targets before target_date and forecast/actual versions provably available at the checkpoint. Same-day observed-so-far data are live inputs, not final training actuals.",
+  "probability_checks": "Require finite nonnegative normalized final distributions before scoring. Preserve bucket identity and probability source; no normal approximation from stored center/spread.",
+  "replay_acceptance": "Unmodified full replay must reconcile with the stored Champion center AND entire final distribution within predeclared 1e-8 tolerance; otherwise classify discrepancy and exclude from certified paired cohort.",
+  "validation": "Select window on development cases only, freeze parameters and implementation hash before next untouched/new target. November retrospective data are not untouched validation or new OOS.",
+  "release_requirement": "At least 30 genuine sequential prospective OOS target days plus existing quality and provenance gates; no automatic release, no trading ROI inference.",
+  "current_status": "blocked_missing_historical_per_model_applied_parameters_and_complete_causal_replay_bundle"
+}

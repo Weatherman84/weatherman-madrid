@@ -170,7 +170,8 @@ def test_daily_analysis_export_is_read_only_scoped_and_explainable() -> None:
 
     assert before == after == 1
     assert payload["airport"] == "LEMD"
-    assert payload["schema_version"] == "1.3"
+    assert payload["schema_version"] == "1.4"
+    assert payload["model_checkpoint_audit"]["coverage"]["calibration_recorded_rows"] == 0
     assert payload["evaluation_targets"]["mixing_targets_permitted"] is False
     assert payload["contains_credentials"] is False
     assert payload["writes_production_database"] is False
