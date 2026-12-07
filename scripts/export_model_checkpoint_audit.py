@@ -41,8 +41,17 @@ def export_files(paths, *, start, end, output):
                               "reason": "different checkpoint receipts across source exports"})
         else:
             checkpoints.append(candidates[0])
+    from weatherman.model_calibration_public import expand_journal
+    receipts = {}
+    for payload in documents:
+        journal = payload.get("model_calibration_capture", {})
+        if journal.get("schema"):
+            for receipt in expand_journal(journal):
+                core = receipt["calculation"]
+                if start <= core["target_date"] <= end:
+                    receipts.setdefault(receipt["receipt_id"], receipt)
     audit = build_model_checkpoint_audit({"airport": "LEMD", "checkpoints": checkpoints,
-                                          "model_forecasts": forecasts})
+                                          "model_forecasts": forecasts}, receipts=list(receipts.values()))
     audit["source_manifest"] = manifest
     audit["window"] = {"start": start, "end": end}
     audit["conflicting_checkpoints"] = conflicts

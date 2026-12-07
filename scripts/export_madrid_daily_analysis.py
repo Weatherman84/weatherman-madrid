@@ -8,6 +8,8 @@ from weatherman.daily_analysis_export import (
     set_read_only,
     write_export,
 )
+from weatherman.model_calibration_public import fetch_calibration_journal, scope_journal
+from weatherman.model_checkpoint_audit import build_model_checkpoint_audit
 from weatherman.db import Session
 from weatherman.madrid_late_shadow_public import fetch_journal
 
@@ -27,6 +29,9 @@ def main() -> None:
         payload = build_daily_analysis_export(session, days=args.days)
         session.rollback()
     payload["v11_late_shadow"] = fetch_journal()
+    # Network/sidecar work happens after the read-only DB transaction is closed.
+    payload["model_calibration_capture"] = scope_journal(fetch_calibration_journal(), payload["checkpoints"])
+    payload["model_checkpoint_audit"] = build_model_checkpoint_audit(payload)
     write_export(args.output, payload)
     print(
         {

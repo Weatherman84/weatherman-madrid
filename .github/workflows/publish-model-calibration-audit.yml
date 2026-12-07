@@ -1,0 +1,100 @@
+name: Publish Madrid model calibration audit
+
+on:
+  workflow_run:
+    workflows: ["3 - Madrid collector"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      collector_run_id:
+        description: Completed main-branch Madrid collector run containing the audit artifact
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: madrid-model-calibration-data
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: Validate the source run before downloading or publishing data
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.collector_run_id }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          run_id = os.environ['SOURCE_RUN_ID']
+          if not re.fullmatch(r'[0-9]+', run_id):
+              raise SystemExit('Invalid collector run ID')
+          repository = os.environ['REPOSITORY']
+          run = json.loads(subprocess.check_output(['gh', 'api', f'repos/{repository}/actions/runs/{run_id}']))
+          if (run['name'] != '3 - Madrid collector' or run['head_branch'] != 'main'
+                  or run['head_repository']['full_name'].lower() != repository.lower()
+                  or run['status'] != 'completed'):
+              raise SystemExit('Source must be a completed Madrid collector run from main')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f"run_id={run_id}\nsha={run['head_sha']}\n")
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: madrid-checkpoint-health-${{ steps.source.outputs.run_id }}
+          path: collector-audit
+          run-id: ${{ steps.source.outputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Check out the separate audit data branch
+        shell: bash
+        run: |
+          if git ls-remote --exit-code origin refs/heads/madrid-model-calibration-data; then
+            git fetch --depth=1 origin madrid-model-calibration-data
+            git worktree add audit-store FETCH_HEAD
+          else
+            git worktree add --detach audit-store HEAD
+            git -C audit-store switch --orphan madrid-model-calibration-data
+          fi
+      - name: Append only actual committed checkpoint receipts
+        env:
+          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.sha }}
+        run: >-
+          python scripts/publish_model_calibration_audit.py
+          --input collector-audit/madrid-model-calibration-audit.json
+          --store audit-store
+          --expected-run-id "$SOURCE_RUN_ID"
+          --expected-source-commit "$SOURCE_COMMIT"
+      - name: Publish audit records without modifying the production branch
+        working-directory: audit-store
+        shell: bash
+        run: |
+          if [[ -n "$(git diff --name-only -- receipts)" ]]; then
+            echo "Refusing changes to committed calibration receipts" >&2
+            exit 1
+          fi
+          git add -- receipts
+          if [[ -f journal.json ]]; then git add -- journal.json; fi
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Append committed Madrid model calibration audit"
+          git push origin HEAD:madrid-model-calibration-data

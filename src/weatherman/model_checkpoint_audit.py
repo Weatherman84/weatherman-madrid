@@ -54,14 +54,70 @@ def _raw_receipt(checkpoint, source, candidates):
     return float(next(iter(values))), "unique_stored_source_receipt", len(matched)
 
 
-def build_model_checkpoint_audit(payload: dict[str, Any]) -> dict[str, Any]:
+def _matching_capture(cp, receipts):
+    matches = []
+    variants = [v for v in cp.get("champion_and_challengers", []) if v.get("variant") == "Champion"]
+    for receipt in receipts:
+        core = receipt["calculation"]
+        if (core["target_date"] != cp["target_date"] or core["checkpoint"] != cp["checkpoint"]
+                or not _same_time(core["captured_at"], cp.get("captured_at"))):
+            continue
+        if (cp.get("checkpoint_reconstructed") is not False
+                or cp.get("checkpoint_status") != "scheduled-causal" or len(variants) != 1):
+            continue
+        if {r["model"] for r in core["model_rows"]} != set(cp.get("used_models", [])):
+            continue
+        chain = cp.get("forecast_chain_c", {})
+        signature = core["snapshot_signature"]
+        pairs = (("raw_model_mean_c", "raw_ensemble"), ("weighted_raw_c", "weighted_raw"),
+                 ("bias_corrected_c", "bias_corrected"),
+                 ("bias_corrected_equal_c", "bias_corrected_equal"), ("final_forecast_c", "champion"))
+        if any(not _finite(signature.get(a)) or not _finite(chain.get(b))
+               or not math.isclose(signature[a], chain[b], abs_tol=1e-8, rel_tol=0)
+               for a, b in pairs):
+            continue
+        spread = cp.get("forecast_spreads_c", {}).get("champion")
+        if (not _finite(spread) or not math.isclose(signature["final_spread_c"], spread, abs_tol=1e-8, rel_tol=0)
+                or not math.isclose(core["champion"]["spread_c"], spread, abs_tol=1e-8, rel_tol=0)):
+            continue
+        expected, actual = core["champion"]["bucket_probabilities"], variants[0].get("bucket_probabilities", {})
+        if set(expected) != set(actual) or any(
+                not _finite(actual[k]) or not math.isclose(expected[k], actual[k], abs_tol=1e-8, rel_tol=0)
+                for k in expected):
+            continue
+        matches.append(receipt)
+    # Distinct captures are never silently selected by recency.
+    return matches[0] if len(matches) == 1 else None
+
+
+def build_model_checkpoint_audit(payload: dict[str, Any], *, receipts=None) -> dict[str, Any]:
     if payload.get("airport") != "LEMD":
         raise ValueError("Madrid-only audit")
+    from .model_calibration_capture import validate_receipt
+    from .model_calibration_public import expand_journal
+    source_status = "not_loaded"
+    if receipts is None:
+        journal = payload.get("model_calibration_capture", {})
+        receipts = []
+        if journal.get("schema"):
+            try:
+                receipts = expand_journal(journal)
+                source_status = "validated"
+            except (ValueError, KeyError, TypeError):
+                source_status = "invalid_calibration_journal"
+        elif journal:
+            source_status = journal.get("status", "unavailable")
+    else:
+        receipts = [validate_receipt(r) for r in receipts]
+        source_status = "validated_offline_receipts"
+    training_samples, referenced_receipts = {}, {}
     index = defaultdict(list)
     for forecast in payload.get("model_forecasts", []):
         index[forecast.get("target_date"), forecast.get("model")].append(forecast)
     rows = []
     for cp in payload.get("checkpoints", []):
+        receipt = _matching_capture(cp, receipts)
+        captured = {r["model"]: r for r in receipt["calculation"]["model_rows"]} if receipt else {}
         sources = defaultdict(list)
         for source in cp.get("source_provenance", []):
             sources[str(source.get("model"))].append(source)
@@ -108,25 +164,44 @@ def build_model_checkpoint_audit(payload: dict[str, Any]) -> dict[str, Any]:
                     else None),
                 **{field: None for field in CALIBRATION_FIELDS},
                 "calibration_status": "not_recorded_per_model_in_historical_checkpoint",
+                "calibration_receipt_id": None, "calibration_source_run_id": None,
+                "calibration_commit_confirmed_at": None, "replay_inputs_sha256": None,
+                "causal_training_availability_certified": False,
                 # Policy is separate from the unknown actual observed sample boundaries.
                 "training_policy_start": (target - timedelta(days=90)).isoformat(),
                 "training_policy_end_exclusive": target.isoformat(),
                 "training_policy": "fixed_D-1_20:00_Madrid_station_preferred_n_over_n_plus_12",
                 "full_champion_replay_ready": False,
             }
+            if model in captured:
+                item = captured[model]
+                row.update({field: item[field] for field in CALIBRATION_FIELDS})
+                row.update(raw_forecast_c=item["raw_forecast_c"],
+                           raw_status="actual_calculation_committed_receipt",
+                           calibration_status="actual_calculation_root_transaction_committed",
+                           calibration_receipt_id=receipt["receipt_id"],
+                           calibration_source_run_id=receipt.get("source_run_id"),
+                           calibration_commit_confirmed_at=receipt["commit_confirmed_at"],
+                           replay_inputs_sha256=receipt["calculation"].get("replay_inputs_sha256"))
+                training_samples[item["training_sample_sha256"]] = item["training_sample"]
+                referenced_receipts[receipt["receipt_id"]] = {key: receipt.get(key) for key in (
+                    "receipt_id", "source_run_id", "source_commit", "commit_confirmed_at")}
             rows.append(row)
     return {
         "schema_version": SCHEMA_VERSION, "research_only": True,
         "automatic_promotion": False, "automatic_execution": False,
         "writes_production_database": False, "database_queries_executed": 0,
-        "classification": "historical_stored_lineage_with_explicit_calibration_gaps",
+        "classification": "stored_lineage_with_calibration_receipts_and_explicit_gaps",
         "bias_sign_convention": "corrected_forecast_c = raw_forecast_c - applied_bias_c",
-        "rows": rows,
+        "rows": rows, "training_samples": training_samples,
+        "calibration_source_status": source_status,
+        "calibration_receipts": list(referenced_receipts.values()),
         "coverage": {
             "checkpoints": len(payload.get("checkpoints", [])), "model_checkpoint_rows": len(rows),
             "used_model_rows": sum(r["used_by_champion"] is True for r in rows),
             "raw_receipt_verified_rows": sum(r["raw_forecast_c"] is not None for r in rows),
-            "calibration_recorded_rows": 0,
+            "calibration_recorded_rows": sum(r["applied_bias_c"] is not None for r in rows),
+            "actual_capture_checkpoints": len(referenced_receipts),
             "raw_status_counts": dict(Counter(r["raw_status"] for r in rows)),
         },
         "comparison_status": "blocked_missing_applied_calibration_and_complete_causal_replay_inputs",
@@ -137,8 +212,7 @@ def capture_calibration_rows(nowcast, *, target: date, captured_at: datetime,
                              calibration_scored, checkpoint: str) -> list[dict[str, Any]]:
     """Format the SAME calculation's inputs, not a later refit.
 
-    This is an opt-in producer contract, not an installed collector hook. The
-    caller must supply the actual station-filtered calibration sample from the
+    The collector return-observer supplies the actual station-filtered sample from the
     calculation. Validate its bias against the values returned by the engine.
     No database or engine mutation takes place here.
     """

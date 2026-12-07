@@ -92,9 +92,18 @@ def main():
     started = datetime.now(timezone.utc)
     # Bound concurrency and timeouts without editing protected source defaults.
     preparation = prepare(started)
-    result = run_collector(['LEMD'], collection_mode=args.mode)
+    from weatherman.model_calibration_capture import ModelCalibrationCapture
+    audit = ModelCalibrationCapture()
+    try:
+        with audit:
+            result = run_collector(['LEMD'], collection_mode=args.mode)
+    finally:
+        # Receipts remain outside the production database. Always preserve
+        # committed observations, including when a later collector stage fails.
+        calibration = audit.write(Path('madrid-model-calibration-audit.json'))
     coverage = verify_current_checkpoint(datetime.now(timezone.utc))
     health = {'source_preparation': preparation, 'checkpoint_recording': coverage,
+              'model_calibration_capture': calibration,
               'classification': 'operational_coverage_not_forecast_skill'}
     Path('madrid-checkpoint-health.json').write_text(json.dumps(health, allow_nan=False, indent=2))
     summary = os.getenv('GITHUB_STEP_SUMMARY')
@@ -103,7 +112,8 @@ def main():
             stream.write('Madrid checkpoint recording: ' + coverage['status'] + '\n')
     print(result)
     print(json.dumps(health))
-    if coverage['status'] == 'checkpoint_missing_or_ambiguous':
+    if (coverage['status'] == 'checkpoint_missing_or_ambiguous'
+            or calibration['status'] == 'capture_error'):
         raise SystemExit(2)
 
 
