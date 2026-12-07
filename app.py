@@ -12,7 +12,7 @@ if str(SRC) not in sys.path:
 
 from runtime_bootstrap import discard_stale_weatherman_modules
 
-discard_stale_weatherman_modules("1.0.26")
+discard_stale_weatherman_modules("1.0.27")
 
 import pandas as pd
 import streamlit as st
@@ -53,6 +53,7 @@ from weatherman.madrid_late_shadow_display import (
     stored_late_champion,
 )
 from weatherman.madrid_late_shadow_public import fetch_journal as fetch_v11_shadow_journal
+from weatherman.madrid_live_trace import retained_view, render_champion_trace
 from weatherman.terminology import EVIDENCE_GLOSSARY, FRESHNESS_GLOSSARY
 
 
@@ -587,7 +588,7 @@ local_today = datetime.now(ZoneInfo(timezone_name)).date()
 
 st.title("Weatherman Madrid")
 st.caption(
-    "App v1.0.26 · Engine v10.7.11 · protected forecast baseline v10.7.10 · cadence-aware model "
+    "App v1.0.27 · Engine v10.7.11 · protected forecast baseline v10.7.10 · cadence-aware model "
     "freshness · Neon/PostgreSQL persistence"
 )
 
@@ -659,14 +660,11 @@ nowcast = build_current_live_nowcast(
 # independent AEMET fragment. Keep the last successful in-session rendering for
 # the same target, visibly marked as retained; this never writes or recalculates
 # the forecast and disappears when the browser session ends.
-retained_nowcast = False
-if nowcast is not None:
-    st.session_state["last_successful_madrid_nowcast"] = (target, nowcast)
-else:
-    previous = st.session_state.get("last_successful_madrid_nowcast")
-    if previous and previous[0] == target:
-        nowcast = previous[1]
-        retained_nowcast = True
+nowcast, nowcast_calculated_at, retained_nowcast = retained_view(
+    target, nowcast, st.session_state.get('last_successful_madrid_nowcast'), now,
+)
+if nowcast is not None and not retained_nowcast:
+    st.session_state["last_successful_madrid_nowcast"] = (target, nowcast, nowcast_calculated_at)
 
 checkpoint_labels = [
     str(item["label"]) for item in airport.get("decision_checkpoints_local") or []
@@ -786,7 +784,8 @@ champion_top_probability = float(champion_probabilities[champion_top_bucket])
 
 st.subheader("1 · Current Madrid decision state")
 m1, m2, m3, m4, m5 = st.columns(5)
-m1.metric("Champion expected maximum", temperature(nowcast.final_forecast_mean))
+m1.metric("Champion expectation (center)", temperature(nowcast.final_forecast_mean, digits=2))
+m1.caption(f"Modal bucket {champion_top_bucket} °C · {champion_top_probability:.1%}")
 m2.metric("Latest METAR", temperature(nowcast.current_observed_temp))
 m3.metric("METAR max so far", temperature(nowcast.observed_max, digits=0))
 m4.metric(
@@ -804,10 +803,14 @@ m5.caption(
     str(first_live_row.iloc[0].Recorded) if not first_live_row.empty else "not stored yet"
 )
 st.caption(
-    f"Calculated {local_time(now, timezone_name, seconds=True)} · latest METAR used "
+    f"{'Retained forecast originally calculated' if retained_nowcast else 'Live forecast calculated'} "
+    f"{local_time(nowcast_calculated_at, timezone_name, seconds=True)} · target {target} · latest METAR used "
     f"{local_time(nowcast.latest_observation_at, timezone_name)} · "
     f"day status: {nowcast.day_status.label}."
 )
+st.caption('The live calculation and stored 12:00/16:00 checkpoints have different timestamps; '
+           'the expectation is not the modal integer bucket.')
+render_champion_trace(nowcast)
 
 left, right = st.columns([1.1, 1.3])
 with left:

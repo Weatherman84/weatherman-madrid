@@ -13,6 +13,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from weatherman.madrid_late_shadow_inputs import build_input, capture_due
 from weatherman.shadow_capture_health import CaptureRejected, append_attempt
 from weatherman.madrid_coherent_inputs import SOURCE_CLASS, fetch_models
+from weatherman.madrid_hourly_inputs import (
+    SOURCE_CLASS as HOURLY_SOURCE_CLASS, fetch_models as fetch_hourly_models, revalidate_models, probe_sources,
+)
+from weatherman.madrid_capture_schedule import preparation_due, prepare_models
 from weatherman.madrid_late_shadow_journal import (
     append_record, build_journal, decision, outcome, records,
 )
@@ -43,7 +47,7 @@ def rows(connection, query, params):
             connection.execute(text(query), params).mappings()]
 
 
-def read_sources(connection, day):
+def read_sources(connection, day, *, include_models=True):
     start, end = bounds(day)
     params = {"day": date.fromisoformat(day), "start": start, "end": end, "oldest": start - timedelta(hours=48)}
     observations = rows(connection, "SELECT observed_at,temp_c,dewpoint_c,wind_kph,wind_direction,cloud_cover "
@@ -51,10 +55,10 @@ def read_sources(connection, day):
                         "ORDER BY observed_at LIMIT 1000", params)
     forecasts = rows(connection, "SELECT id,model,run_at,model_run_at,available_at,fetched_at,max_temp_c,provenance_status "
                      "FROM forecasts WHERE airport='LEMD' AND target_date=:day AND run_at>=:oldest "
-                     "ORDER BY fetched_at DESC LIMIT 1000", params)
+                     "ORDER BY fetched_at DESC LIMIT 1000", params) if include_models else []
     hourly = rows(connection, "SELECT model,run_at,valid_at,temp_c FROM hourly_forecasts "
                   "WHERE airport='LEMD' AND valid_at>=:start AND valid_at<:end AND run_at>=:oldest "
-                  "ORDER BY run_at DESC,model,valid_at LIMIT 10000", params)
+                  "ORDER BY run_at DESC,model,valid_at LIMIT 10000", params) if include_models else []
     bulletins = rows(connection, "SELECT id,issue_time,valid_from,valid_to,max_temp_c,max_temp_at,content_hash,"
                      "COALESCE(first_seen_at,collected_at) AS available_at FROM taf_reports "
                      "WHERE airport='LEMD' AND valid_from<:end AND valid_to>:start "
@@ -95,7 +99,7 @@ def record(connection, store, *, mode, now, run_id, coherent=None):
     existing = {r["target_date"] for r in records(store, "decisions")}
     inserted = settled = 0
     if mode == "audit" or (capture_due(now) and day not in existing):
-        sources = read_sources(connection, day)
+        sources = read_sources(connection, day, include_models=coherent is None)
         captured = datetime.now(timezone.utc)
         if mode == "audit":
             print(json.dumps({"status": "read_only_source_audit", "target_date": day,
@@ -107,8 +111,8 @@ def record(connection, store, *, mode, now, run_id, coherent=None):
                 sources.update(forecasts=coherent["forecasts"], hourly=coherent["hourly"])
             row = build_input(day, captured, **sources)
             if coherent is not None:
-                row["input_source_class"] = SOURCE_CLASS
-                row["curve_audit"]["source"] = SOURCE_CLASS
+                row["input_source_class"] = coherent['archive']['source_class']
+                row["curve_audit"]["source"] = row["input_source_class"]
                 row["coherent_input_bundle"] = coherent["archive"]
             item = decision(row, captured_at=captured, generated_at=datetime.now(timezone.utc), run_id=run_id)
             inserted = int(append_record(store, "decisions", item))
@@ -141,13 +145,33 @@ def main():
     run_id = os.getenv("GITHUB_RUN_ID", "local") + "-" + os.getenv("GITHUB_RUN_ATTEMPT", "1")
     day = now.astimezone(ZONE).date().isoformat()
     coherent = None
+    if args.mode == 'audit' and os.getenv('V11_INPUT_SOURCE') == HOURLY_SOURCE_CLASS:
+        # A deployment smoke test checks public providers only, without querying
+        # Production or pretending that an after-cutoff probe is an OOS forecast.
+        report = probe_sources(day)
+        args.store.mkdir(parents=True, exist_ok=True)
+        (args.store/'source-health-latest.json').write_text(json.dumps(report, sort_keys=True)+'\n')
+        payload = build_journal(args.store)
+        payload['source_health_diagnostic'] = report
+        (args.store/'journal.json').write_text(json.dumps(payload, sort_keys=True, allow_nan=False, separators=(',', ':'))+'\n')
+        print(json.dumps({'status': 'public_source_audit', 'healthy_models': report['healthy_models'],
+                          'model_count': len(MODELS), 'inserted': 0, 'production_database_queries': 0}))
+        if report['healthy_models'] != len(MODELS):
+            raise SystemExit(2)
+        return
     try:
+        if (args.mode == 'auto' and preparation_due(now)
+                and os.getenv('V11_INPUT_SOURCE') == HOURLY_SOURCE_CLASS
+                and day not in {r['target_date'] for r in records(args.store, 'decisions')}):
+            coherent = prepare_models(day, fetch=fetch_hourly_models, revalidate=revalidate_models)
+            now = datetime.now(timezone.utc)  # Actual post-preparation clock, never the trigger timestamp.
         if (args.mode == "auto" and capture_due(now)
                 and os.getenv("V11_INPUT_SOURCE") == SOURCE_CLASS
                 and day not in {r["target_date"] for r in records(args.store, "decisions")}):
             coherent = fetch_models(day)
     except CaptureRejected as exc:
         rejected = exc
+        now = datetime.now(timezone.utc)
     if rejected is None and (args.mode == "audit" or capture_due(now) or 6 <= now.astimezone(ZONE).hour < 9):
         url = os.environ["DATABASE_URL"]
         if url.startswith("postgres://"):

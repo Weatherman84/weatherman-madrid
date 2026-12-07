@@ -1,0 +1,41 @@
+{
+  "source_class": "live_open_meteo_hourly_max_day_v3",
+  "contract": {
+    "source_class": "live_open_meteo_hourly_max_day_v3",
+    "request": {
+      "latitude": 40.466,
+      "longitude": -3.555,
+      "daily": "temperature_2m_max",
+      "hourly": "temperature_2m",
+      "timezone": "Europe/Madrid",
+      "timeformat": "unixtime",
+      "start_date": "TARGET_DATE",
+      "end_date": "TARGET_DATE"
+    },
+    "first_target_date": "2026-12-04",
+    "models": [
+      "ecmwf_ifs025",
+      "gfs_global",
+      "icon_global",
+      "icon_eu",
+      "meteofrance_arpege_europe",
+      "ukmo_global_deterministic_10km"
+    ],
+    "maximum_definition": "maximum_of_complete_local_day_hourly_temperature_2m",
+    "provider_daily_maximum": "archived_diagnostic_only_not_a_predictor",
+    "coverage": "all hourly UTC instants of Europe/Madrid target day including DST",
+    "metadata": "stable around payload AND revalidated before the decision",
+    "maximum_run_age_hours": 48,
+    "no_older_run_substitution": true,
+    "receipt": "payload and revalidation before capture and 16:00 cutoff",
+    "legacy_input_cohorts": "preserved_separate_not_replayed"
+  },
+  "source_contract_sha256": "f881386aa8da21107683cedbda16ee4f035a148b8dc52d34252e8d1b41f9d25f",
+  "parameter_sha256": "2a99c69a586032b829829eb7c53b9c5a21a6e161b66ca4eb68f5b2e8e0038ced",
+  "first_eligible_target_date": "2026-12-04",
+  "research_only": true,
+  "automatic_promotion": false,
+  "automatic_execution": false,
+  "minimum_sequential_days_per_source_scope": 30,
+  "legacy_records": "unchanged; no pooling or backfill"
+}

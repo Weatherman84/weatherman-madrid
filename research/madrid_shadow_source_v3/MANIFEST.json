@@ -1,0 +1,21 @@
+{
+  "created_on": "2026-12-03",
+  "base_commit": "91d6315f9846694295edc275e13661775c90ecfa",
+  "source_contract_sha256": "f881386aa8da21107683cedbda16ee4f035a148b8dc52d34252e8d1b41f9d25f",
+  "files": {
+    "src/weatherman/madrid_hourly_inputs.py": "a8da56791d142bed03c4c88135b7a287f4ef1e469f4ed6b2e2c4863dfbf9a41e",
+    "src/weatherman/madrid_capture_schedule.py": "76650533f08537f59d2d489c9cf30e96b228a7dfa3ff99c63dddfc12be31dbb9",
+    "scripts/record_madrid_late_shadow.py": "1856c91c4839ee0c56276f5bb70ac272afe519b938b56fbaa6b88ca1bd3e45ed",
+    "src/weatherman/madrid_late_shadow_model.py": "0b8b39a0e7bf423330a87829e5ec2b22a4035a16050402a13125f2c1c8f901cf",
+    "src/weatherman/data/madrid_late_shadow_parameters_v1.json": "2a99c69a586032b829829eb7c53b9c5a21a6e161b66ca4eb68f5b2e8e0038ced",
+    ".github/workflows/madrid-v11-shadow.yml": "db5bf05806c9d8c6d2e42bbe97d651f899bb4d1f829b99dba79345568261bf6d",
+    "app.py": "cbf389b770d01888c62cd166596bae645f34170a8339d41e8a5589325364c20e",
+    "src/weatherman/madrid_live_trace.py": "d088bd1dc75c03843dd9175eff53f661e64bab04b36fb876c4a0d1add5b647d2",
+    "research/madrid_shadow_source_v3/PROTOCOL.json": "6ecd577748c6f32349907d7f2490b46a513e30885497f7cacaaeb8cce66bd48c"
+  },
+  "source_probe_is_forecast": false,
+  "new_oos_days": 0,
+  "research_only": true,
+  "automatic_promotion": false,
+  "automatic_execution": false
+}
