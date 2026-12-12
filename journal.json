@@ -18,7 +18,7 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 10,
-  "generated_at": "2026-12-12T22:02:21.283221+00:00",
+  "generated_at": "2026-12-12T23:37:37.268456+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
@@ -55,7 +55,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 0,
+  "pending_slots": 4,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -416,6 +416,42 @@
       "prediction_sha256": "65a2df163b3c8b1431a7c4c4077ecf6d428fcc344437ca089fd80d14c4641bcd",
       "status": "recorded",
       "target_date": "2026-12-12"
+    },
+    {
+      "checkpoint": "W60 Peak -120m",
+      "checkpoint_local": "2026-12-13T14:55:00+01:00",
+      "checkpoint_utc": "2026-12-13T13:55:00+00:00",
+      "minutes_before_expected_peak": 120,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-13"
+    },
+    {
+      "checkpoint": "W60 Peak -90m",
+      "checkpoint_local": "2026-12-13T15:25:00+01:00",
+      "checkpoint_utc": "2026-12-13T14:25:00+00:00",
+      "minutes_before_expected_peak": 90,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-13"
+    },
+    {
+      "checkpoint": "W60 Peak -60m",
+      "checkpoint_local": "2026-12-13T15:55:00+01:00",
+      "checkpoint_utc": "2026-12-13T14:55:00+00:00",
+      "minutes_before_expected_peak": 60,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-13"
+    },
+    {
+      "checkpoint": "W60 Peak -30m",
+      "checkpoint_local": "2026-12-13T16:25:00+01:00",
+      "checkpoint_utc": "2026-12-13T15:25:00+00:00",
+      "minutes_before_expected_peak": 30,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-13"
     }
   ],
   "recorded_slots": 40,
