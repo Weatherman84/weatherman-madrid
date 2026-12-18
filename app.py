@@ -54,6 +54,8 @@ from weatherman.madrid_late_shadow_display import (
 )
 from weatherman.madrid_late_shadow_public import fetch_journal as fetch_v11_shadow_journal
 from weatherman.madrid_live_trace import retained_view, render_champion_trace
+from weatherman.winter_checkpoint import fetch_journal as fetch_winter_journal, MONTHS as WINTER_MONTHS
+from weatherman.winter_checkpoint_ui import append_checkpoint as append_winter_checkpoint, view_for_target as winter_view_for_target, render as render_winter_checkpoint
 from weatherman.terminology import EVIDENCE_GLOSSARY, FRESHNESS_GLOSSARY
 
 
@@ -271,6 +273,11 @@ def checkpoint_rows(
 @st.cache_data(ttl=60, show_spinner=False)
 def load_v11_shadow_journal() -> dict:
     return fetch_v11_shadow_journal()
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def load_winter_checkpoint_journal() -> dict:
+    return fetch_winter_journal()
 
 
 @st.cache_data(ttl=60, show_spinner=False)
@@ -676,6 +683,9 @@ fixed_checkpoint_table = checkpoint_rows(
     zone=timezone_name,
     labels=checkpoint_labels,
 )
+winter_journal = load_winter_checkpoint_journal() if target.month in WINTER_MONTHS else None
+winter_view = winter_view_for_target(winter_journal, target)
+fixed_checkpoint_table = append_winter_checkpoint(fixed_checkpoint_table, winter_view, target)
 v11_shadow_view = table_view_for_target(target, live=load_v11_shadow_journal())
 v11_components = component_views(v11_shadow_view)
 for column, component in v11_components.items():
@@ -683,6 +693,8 @@ for column, component in v11_components.items():
         checkpoint_shadow_value(component, label) for label in fixed_checkpoint_table["Checkpoint"]
     ]
 v11_paired_champion = stored_late_champion(data["variants"], target)
+
+render_winter_checkpoint(st, winter_journal, target)
 
 if nowcast is None:
     st.warning(
@@ -902,6 +914,7 @@ shadow_probabilities = probability_assessment.shadow_probabilities
 relevant_buckets = sorted(
     set(probabilities) | set(champion_probabilities) | set(shadow_probabilities)
     | set(v11_shadow_view["probabilities"]) | set(v11_paired_champion)
+    | set(winter_view["probabilities"])
 )
 bucket_rows = []
 for bucket in relevant_buckets:
@@ -916,6 +929,7 @@ for bucket in relevant_buckets:
             champion_probabilities.get(bucket), digits=1
         ),
         "Champion · stored Late 16:00": bucket_shadow_value({"probabilities": v11_paired_champion}, bucket),
+        **({"Winter Live · 13:00": bucket_shadow_value(winter_view, bucket)} if target.month in WINTER_MONTHS else {}),
         **{column: bucket_shadow_value(component, bucket) for column, component in v11_components.items()},
     }
     if probability_assessment.post_peak:
@@ -1058,6 +1072,7 @@ with st.expander("Terminology and evidence glossary", expanded=False):
 
 st.caption(
     "Fixed Madrid checkpoints: D−1 @20:00 · D0 @09:00 · First Live @12:00 · "
-    "Late Live @16:00. Meteoblue is attempted once per checkpoint window, maximum four "
+    "Late Live @16:00. Additional winter research checkpoint @13:00 (December–February). "
+    "Meteoblue is attempted once per original checkpoint window, maximum four "
     "times per local day."
 )

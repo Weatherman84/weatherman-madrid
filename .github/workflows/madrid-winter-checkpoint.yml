@@ -1,0 +1,109 @@
+name: 18 - Madrid winter checkpoint 13h
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/madrid-winter-checkpoint.yml"
+      - "scripts/record_madrid_winter_checkpoint.py"
+      - "src/weatherman/winter_checkpoint.py"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: auto captures before 13h and evaluates closed days; audit validates saved records only
+        type: choice
+        default: audit
+        options: [audit, auto]
+  workflow_run:
+    workflows: ["3 - Madrid collector", "13 - Build opportunity scanner causal feed", "7 - Madrid day closeout"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "50,55 11,12 * * *"
+    - cron: "15 12,13 * * *"
+    - cron: "25 5,6 * * *"
+
+permissions:
+  contents: read
+
+# Shared store and publication lock with the existing v11 journal.
+concurrency:
+  group: madrid-v11-prospective-shadow
+  cancel-in-progress: false
+
+jobs:
+  record:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Gate using the actual Madrid clock
+        id: gate
+        env:
+          MODE: ${{ github.event_name == 'push' && 'audit' || inputs.mode || 'auto' }}
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          now=datetime.now(ZoneInfo('Europe/Madrid'))
+          due=os.environ['MODE']=='audit' or 6<=now.hour<10 or (now.month in (12,1,2) and
+              ((now.hour==12 and now.minute>=50) or (now.hour==13 and now.minute>=10)))
+          print(f"due={'true' if due else 'false'}")
+          PY
+      - uses: actions/checkout@v6
+        if: steps.gate.outputs.due == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.due == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.gate.outputs.due == 'true'
+        run: pip install -e .
+      - uses: actions/checkout@v6
+        if: steps.gate.outputs.due == 'true'
+        with:
+          ref: madrid-v11-shadow-data
+          path: shadow-store
+      - name: Capture or evaluate through a verified read-only database transaction
+        if: steps.gate.outputs.due == 'true'
+        id: capture
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MODE: ${{ github.event_name == 'push' && 'audit' || inputs.mode || 'auto' }}
+        run: |
+          export WINTER_CODE_REVISION="$(git rev-parse HEAD)"
+          python scripts/record_madrid_winter_checkpoint.py --store shadow-store --mode "$MODE"
+      - name: Append winter evidence without changing v11 or existing files
+        if: steps.gate.outputs.due == 'true'
+        working-directory: shadow-store
+        run: |
+          if [[ -n "$(git diff --name-only -- winter-checkpoint/activation.json)" ]]; then exit 1; fi
+          for folder in objects forecasts outcomes gaps attempts; do
+            if [[ -d "winter-checkpoint/$folder" ]]; then
+              if [[ -n "$(git diff --name-only -- "winter-checkpoint/$folder")" ]]; then exit 1; fi
+              git add -- "winter-checkpoint/$folder"
+            fi
+          done
+          if [[ -f winter-checkpoint/activation.json ]]; then git add -- winter-checkpoint/activation.json; fi
+          git add -- winter-checkpoint/journal.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Append Madrid winter checkpoint evidence"
+          git push origin HEAD:madrid-v11-shadow-data
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.due == 'true'
+        with:
+          name: madrid-winter-checkpoint-${{ github.run_id }}-${{ github.run_attempt }}
+          path: shadow-store/winter-checkpoint/
+          retention-days: 90
+      - name: Fail visibly after preserving rejected attempts
+        if: steps.capture.outcome == 'failure'
+        run: exit 2

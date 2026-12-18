@@ -14,7 +14,8 @@ from weatherman.madrid_late_shadow_model import ZONE
 
 def preparation_due(now):
     local = now.astimezone(ZONE)
-    return local.hour in {8, 11, 15, 19} and 20 <= local.minute <= 50
+    return (local.hour in {8, 11, 15, 19}
+            or (local.hour == 12 and local.month in {12, 1, 2})) and 20 <= local.minute <= 50
 
 
 def refresh_sources(now):

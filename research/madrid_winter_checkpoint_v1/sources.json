@@ -1,0 +1,45 @@
+{
+  "retrieved_on": "2026-12-17",
+  "sources": [
+    {
+      "file": "iem-2024.csv",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=LEMD&data=tmpc&year1=2024&month1=10&day1=31&year2=2025&month2=3&day2=2&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&direct=no&report_type=3&report_type=4",
+      "bytes": 162618,
+      "sha256": "ac662526da1da66d6ccaf2d4e2089884ae90f56344f8a9236a05dd4590096843"
+    },
+    {
+      "file": "iem-2025.csv",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=LEMD&data=tmpc&year1=2025&month1=10&day1=31&year2=2026&month2=3&day2=2&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&direct=no&report_type=3&report_type=4",
+      "bytes": 163879,
+      "sha256": "471f6362a6b1efa0ba12f1ee9078269b41a2f3e0a3903f946622ad3239630783"
+    },
+    {
+      "file": "iem_probe.csv",
+      "url": "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=LEMD&data=tmpc&year1=2026&month1=11&day1=1&year2=2026&month2=12&day2=18&tz=Etc%2FUTC&format=onlycomma&latlon=no&elev=no&missing=M&trace=T&direct=no&report_type=3&report_type=4",
+      "bytes": 63719,
+      "sha256": "65f7ee3dadda955bf16b874bd8568bb7d85632a50de4b1396f02d2d306bbf120"
+    },
+    {
+      "file": "pages_latest.json",
+      "url": "https://weatherman84.github.io/weatherman-madrid/daily-analysis-latest.json",
+      "bytes": 3491706,
+      "sha256": "d267c9a8794442a2adb53ead815b26c7236e33447e1e60c5118867102688293b"
+    },
+    {
+      "file": "current-daily-analysis-latest.json",
+      "url": "https://github.com/Weatherman84/weatherman-madrid/actions/runs/50147788762/artifacts/17160690145",
+      "bytes": 14695317,
+      "sha256": "def2fae05d358c9c718fd4661bff6fbdbdc2d891e05e7b1cdff837df48e3d77e"
+    }
+  ],
+  "market_history_probe": {
+    "days": [
+      "2026-12-11",
+      "2026-12-14",
+      "2026-12-16"
+    ],
+    "legacy_http_status": 410,
+    "v2_http_status": 403,
+    "usable_time_series": 0
+  }
+}
