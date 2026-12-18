@@ -42,7 +42,7 @@ def render(st,journal,target):
     with st.expander('Winter Live 13:00 · Aufnahme und Auswertung'):
         st.caption('Zusätzlicher Winter-Checkpoint, Dezember–Februar. Erste gültige Aufnahme 12:50–13:00 Madrid; '
                    'tatsächlicher Informations- und Speicherzeitpunkt werden ausgewiesen. '
-                   'v11 bleibt eine getrennte 16-Uhr-Reihe. Research only; keine automatische Ausführung oder Promotion.')
+                   'Research only; keine automatische Ausführung oder Promotion.')
         if not journal or journal.get('status')=='unavailable':
             st.info('Winter-Journal noch nicht veröffentlicht oder derzeit nicht erreichbar. Kein gespeicherter Forecast wird ersetzt.')
             return
@@ -50,7 +50,7 @@ def render(st,journal,target):
         if age>30*3600:
             st.warning('Winter-Journal seit mehr als 30 Stunden nicht aktualisiert; Abdeckung kann unvollständig sein.')
         c=journal['coverage']
-        st.write(f"Aufnahme ab {c['start_date'] or 'noch nicht aktiviert'} · {c['recorded_days']}/{c['expected_days']} "
+        st.write(f"Aufnahme ab {c['start_date'] or 'erster automatischer Lauf ausstehend'} · {c['recorded_days']}/{c['expected_days']} "
                  f"abgeschlossene Wintertage aufgenommen · {journal['prospective_OOS_days']} ausgewertet.")
         r=view_for_target(journal,target)['record']
         if r:
@@ -75,6 +75,7 @@ def render(st,journal,target):
                     'Brier':s['champion_early']['brier'],
                     'Log Loss':'∞' if s['champion_early']['log_loss_infinite'] else str(round(s['champion_early']['log_loss'],5))})
             st.dataframe(data,hide_index=True)
+        render_early13(st,journal,r)
         if c['missing_days']:
             st.caption('Fehlende Aufnahmen: '+', '.join(c['missing_days']))
         if journal['attempts']:
@@ -82,3 +83,66 @@ def render(st,journal,target):
                           for a in journal['attempts'][-30:]],hide_index=True)
         st.caption('Die Tagesmaximum-Kontrolle verwendet denselben frühen METAR-Stand. '
                    'Mindestens 30 echte sequenzielle OOS-Tage plus bestandene Gütekriterien vor jeder Promotion.')
+
+
+def early13_components(view):
+    """Only this date's immutable 13h evidence; no borrowing from Late Live."""
+    s=(view.get('record') or {}).get('v11_early13',{})
+    valid=s.get('status')=='recorded'
+    return {f'v11 Early 13 · {label}':{'probabilities':distribution(s[key]) if valid and active else {}}
+            for label,key,active in [('Reference','reference',True),('Curve','candidate',s.get('curve_available')),
+                                      ('Fallback','candidate',not s.get('curve_available'))]}
+
+
+def append_early13_columns(table, view):
+    for column, component in early13_components(view).items():
+        p=component['probabilities']
+        mode=max(p,key=lambda k:(round(p[k],12),-k)) if p else None
+        table[column]=[f'{mode} °C · {p[mode]:.1%}' if p and label==LABEL else '—'
+                       for label in table['Checkpoint']]
+    return table
+
+
+def render_early13(st,journal,record):
+    st.caption('v11 Early 13 – Transfer: eingefrorene 16-Uhr-Parameter, für 13 Uhr noch nicht kalibriert. '
+               'Reference = ohne Kurvenmerkmal; Curve = mit Kurvenmerkmal; Fallback = Reference bei fehlender '
+               'vergleichbarer Kurve. Fehlende Modellquellen ergeben keinen Fallback. '
+               'Identischer METAR-Stand wie Winter-Champion und Persistenzkontrolle; Modelleingänge können abweichen. '
+               'Die bisherige 16-Uhr-Reihe wird separat weitergeführt.')
+    s=(record or {}).get('v11_early13',{})
+    if s.get('status')=='unavailable':
+        st.info('v11 Early 13 nicht verfügbar: '+s['reason'])
+    elif s.get('status')=='recorded':
+        st.caption('v11 aufgenommen: '+('Curve' if s['curve_available'] else 'Fallback')+
+                   ' · Information '+_time(s['input_as_of'])+' Madrid · Kohorte '+s['candidate_id']+'.')
+    else:
+        st.caption('Noch keine v11-Early-13-Aufnahme für diesen Tag. Keine nachträgliche Berechnung.')
+    summary=(journal or {}).get('v11_early13_summary',{})
+    if not summary:
+        return
+    st.write(f"v11 Early 13: {summary['recorded_days']} aufgenommen · {summary['paired']['resolved_days']} "
+             f"ausgewertet · längste sequenzielle OOS-Reihe {summary['paired']['longest_sequential_OOS_days']} Tage.")
+    rows=[]
+    for cohort,group in [('Alle gepaarten Tage',summary['paired']),*summary['by_mode'].items()]:
+        for name,m in group['metrics'].items():
+            if not m['n']:
+                continue
+            rows.append({'Kohorte':cohort,'Modell':name,'N':m['n'],'Modal-Treffer':m['modal_hits'],
+                'Top-2':m['top2_hits'],'Brier':m['brier'],
+                'Log Loss':'∞' if m['log_loss_infinite'] else m['log_loss']})
+    if rows:
+        st.dataframe(rows,hide_index=True)
+    results=[]
+    by_day={f['target_date']:f for f in journal['forecasts']}
+    for o in journal['outcomes']:
+        if 'v11_early13' not in o['scores']:
+            continue
+        for name in ('v11_early13','v11_early13_reference','champion_early','persistence'):
+            m=o['scores'][name]
+            results.append({'Datum':o['target_date'],'Modus':'Curve' if by_day[o['target_date']]['v11_early13']['curve_available'] else 'Fallback',
+                'Modell':name,'Modal-Treffer':m['top1'],'Top-2':m['top2'],'Brier':m['brier'],
+                'Log Loss':'∞' if m['log_loss_infinite'] else m['log_loss']})
+    if results:
+        st.dataframe(results,hide_index=True)
+    if summary['missing_days']:
+        st.caption('v11-Aufnahmen fehlen: '+', '.join(summary['missing_days']))
