@@ -98,6 +98,9 @@ def validate_forecast(r):
             or min(p) < r["observed_max"] or r["modal"] != order[0]
             or r["runner_up"] != (order[1] if len(order) > 1 else None)):
         raise ValueError("Invalid winter pre-cutoff forecast")
+    if 'v11_early13' in r:
+        from .madrid_v11_early13 import validate_public
+        validate_public(r['v11_early13'], r)
     return r
 
 
@@ -111,7 +114,7 @@ def records(root, kind):
     return rows
 
 
-def record_forecast(root, inputs, markets, *, run_id, code_revision, clock=None, infer=None):
+def record_forecast(root, inputs, markets, *, run_id, code_revision, clock=None, infer=None, v11_source=None):
     """Compute and fsync a real current-day forecast; no historical date option."""
     from .model_calibration_capture import plain, SOURCE_SHA256
     from .service import build_current_live_nowcast
@@ -143,11 +146,8 @@ def record_forecast(root, inputs, markets, *, run_id, code_revision, clock=None,
     if any(not isfinite(v) or int(v) != v for v in today.temp_c):
         raise ValueError("Integer measured METAR required")
     current = (infer or build_current_live_nowcast)(**inputs)
-    generated = instant(clock())
     if current is None:
         raise ValueError("Fewer than two usable model sources")
-    if generated >= cutoff(day):
-        return "late_generation"
     p = {str(k): v for k, v in distribution(current.probabilities).items()}
     ranked = sorted(p, key=lambda k: (-round(p[k], 12), int(k)))
     ranked = [k for k in ranked if p[k] > 0]
@@ -158,9 +158,26 @@ def record_forecast(root, inputs, markets, *, run_id, code_revision, clock=None,
               "engine_source_sha256": SOURCE_SHA256, "runtime_settings": runtime}
     assert_export_safe(bundle)
     input_hash = digest(bundle)
-    # The complete prediction and its replay inputs are durable before persisted_at.
+    shadow = None
+    if v11_source is not None:
+        from .madrid_v11_early13 import capture, unavailable, validate_public
+        try:
+            shadow = capture(inputs, current, v11_source, as_of=now, shared_input_sha256=input_hash)
+            validate_public(shadow['public'], {'target_date':day, 'airport':'LEMD', 'checkpoint':LABEL,
+                'checkpoint_at':cutoff(day).isoformat(), 'input_as_of':now.isoformat(),
+                'input_sha256':input_hash, 'observed_max':int(today.temp_c.max()),
+                'latest_metar_at':today.observed_at.max().isoformat()})
+            assert_export_safe(shadow)
+        except Exception as exc:
+            shadow = {'public': unavailable(getattr(exc, 'reason', 'candidate_validation_failed'), type(exc).__name__)}
+    generated = instant(clock())
+    if generated >= cutoff(day):
+        return "late_generation"
+    # Both predictions and their replay inputs are durable before persisted_at.
     core = {"input_sha256": input_hash, "bundle": bundle, "probabilities": p,
             "input_as_of": now.isoformat(), "generated_at": generated.isoformat()}
+    if shadow is not None:
+        core['v11_early13'] = shadow
     object_hash = digest(core)
     body = gzip.compress(encode(core).encode(), mtime=0)
     path = root / "objects" / (object_hash + ".json.gz")
@@ -183,7 +200,7 @@ def record_forecast(root, inputs, markets, *, run_id, code_revision, clock=None,
         "runner_up": int(ranked[1]) if len(ranked) > 1 else None,
         "observed_max": int(today.temp_c.max()), "latest_metar_at": today.observed_at.max().isoformat(),
         "center_c": current.final_forecast_mean, "models": plain(current.current),
-        "market_snapshot": markets})
+        "market_snapshot": markets, **({"v11_early13": shadow["public"]} if shadow is not None else {})})
     validate_forecast(r)
     write_once(root / "forecasts" / (day + ".json"), r)
     return "recorded"
@@ -194,11 +211,16 @@ def outcome(r, actual, *, evaluated_at):
     earliest = datetime.combine(date.fromisoformat(r["target_date"]) + timedelta(days=1), time(6), ZONE)
     if instant(evaluated_at) < earliest or not isfinite(actual) or int(actual) != actual or actual < r["observed_max"]:
         raise ValueError("Invalid or premature Stored-METAR outcome")
+    extra = {}
+    shadow = r.get('v11_early13', {})
+    if shadow.get('status') == 'recorded':
+        extra = {'v11_early13': _scored(shadow['candidate'], int(actual)),
+                 'v11_early13_reference': _scored(shadow['reference'], int(actual))}
     return seal({"target_date": r["target_date"], "forecast_sha256": r["sha256"],
         "actual": int(actual), "actual_source": "stored-metar-station",
         "evaluated_at": instant(evaluated_at).isoformat(), "scores": {
             "champion_early": _scored(r["probabilities"], int(actual)),
-            "persistence": _scored({r["observed_max"]: 1}, int(actual))}})
+            "persistence": _scored({r["observed_max"]: 1}, int(actual)), **extra}})
 
 
 def activation(root, now):
@@ -243,8 +265,14 @@ def build_journal(root, now):
             raise ValueError("Forecast predates activation")
         core = json.loads(gzip.decompress((root / "objects" / (r["object_sha256"] + ".json.gz")).read_bytes()))
         if (digest(core) != r["object_sha256"] or digest(core["bundle"]) != r["input_sha256"]
-                or core["probabilities"] != r["probabilities"] or core["input_as_of"] != r["input_as_of"]):
+                or core["probabilities"] != r["probabilities"] or core["input_as_of"] != r["input_as_of"]
+                or core["generated_at"] != r["generated_at"]):
             raise ValueError("Winter frozen input/object mismatch")
+        if 'v11_early13' in r or 'v11_early13' in core:
+            from .madrid_v11_early13 import validate_full
+            if core.get('v11_early13', {}).get('public') != r.get('v11_early13'):
+                raise ValueError('Winter/early13 joint object mismatch')
+            validate_full(core['v11_early13'], r)
     for result in o:
         expected = outcome(by_day[result["target_date"]], result["actual"], evaluated_at=result["evaluated_at"])
         if expected != result:
@@ -298,4 +326,6 @@ def validate_journal(j):
         seen.add(day)
     j["coverage"] = coverage(j["activation"], j["forecasts"], j["generated_at"])
     j["prospective_OOS_days"] = len(seen)
+    from .madrid_v11_early13 import summary
+    j['v11_early13_summary'] = summary(j['forecasts'], j['outcomes'], j['coverage'])
     return j

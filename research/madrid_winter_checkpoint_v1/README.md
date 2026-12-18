@@ -144,3 +144,57 @@ python scripts/analyze_madrid_winter_checkpoint.py \
 Das Ergebnis enthält sämtliche zugelassenen Tagesfälle und die vollständige Tabelle
 aller acht geprüften Uhrzeiten. Die Prognose-/Aufnahmetests verwenden ausschließlich
 synthetische Uhren; sie sind keine veröffentlichten Wetter- oder OOS-Prognosen.
+
+## v11 Early 13 – Transfer (ab 19. Dezember 2026)
+
+Der Winter-Recorder ergänzt eine **eigene** v11-Shadow-Reihe
+`madrid_v11_early13_transfer_v1`. Der Kandidat und seine Reference werden zusammen
+mit dem frühen Champion vor 13:00 Madrid in demselben unveränderlichen Objekt
+festgeschrieben. Ein identischer tatsächlicher `input_as_of`, identische bereinigte
+METARs, bekanntes Maximum und letzte Beobachtung sind zwingend. Alle drei sowie
+die Persistenzkontrolle werden erst nach Tagesabschluss gegen Stored METAR bewertet.
+Die bisherigen 16-Uhr-Dateien, Parameter und Ergebnisse bleiben unverändert.
+
+Die eingefrorenen v11-Klassifikatoren, Prior-Verteilung, Tail und Backoff werden
+unverändert übertragen. **Dies ist keine für 13 Uhr neu trainierte oder bereits
+validierte Kalibrierung.** Das Kurvenmerkmal beschreibt nun die nach dem tatsächlichen
+frühen Informationsstand verbleibende Erwärmung; Beobachtungs- und TAF-Alter verwenden
+auch diesen Stand. `local_hour` enthält die echte Uhrzeit (der eingefrorene Koeffizient
+war beim Training konstant 16 und hat Gewicht null). Die neue Kennung und der
+Protokollhash trennen diese Übertragung von der 16-Uhr-Kohorte.
+
+- **Reference:** v11 ohne das zusätzliche Kurvenmerkmal.
+- **Curve:** Kandidat mit vollständiger vergleichbarer Restkurve.
+- **Fallback:** exakt Reference, falls das Kurvenmerkmal nicht verfügbar ist und
+  die übrigen Quellen gültig sind. Beim strikten vollständigen v3-Stundenprodukt
+  ist eine gültige Curve der erwartete Pfad.
+- **Nicht verfügbar:** fehlende, verspätete, widersprüchliche oder veraltete
+  Modellquellen erzeugen keinen erfundenen Fallback und keine nachträgliche Aufnahme.
+  Der frühe Champion kann unabhängig davon aufgenommen werden.
+
+Für v11 werden sechs aktuelle Open-Meteo-Produkte mit vollständigem lokalen
+Stundentag verwendet; Tagesmaximum und Kurve stammen je Modell aus demselben Payload.
+Die aktuelle Laufmetadaten werden um den Abruf und nochmals vor der Aufnahme geprüft.
+Alle Empfangs- und Prüfzeitpunkte müssen vor dem gemeinsamen Informationsstand und
+vor 13 Uhr liegen. Die Modelleingänge des Champions können abweichen; gleich ist der
+METAR-Informationsstand, nicht zwingend das gesamte Modellensemble. Der zusätzliche
+Abruf erfolgt nur bei einer noch offenen realen Aufnahme, vor dem DB-Snapshot.
+Audit, geschlossene Lücken und bereits gespeicherte Tage lösen keinen Abruf aus.
+
+Das Objekt archiviert vollständige Quellen und Merkmale, Input-/Code-/Parameter-/
+Protokollhash sowie beide Vektoren, Modal und Runner-up. Das kompakte öffentliche
+Journal enthält die überprüfbaren Merkmale und Wahrscheinlichkeiten. App-Spalten
+Reference/Curve/Fallback erscheinen ausschließlich in der Winter-13-Uhr-Zeile;
+die alten 16-Uhr-Spalten und deren Historie bleiben getrennt.
+
+Die Auswertung berichtet Modal, Top-2, Brier und Log Loss für v11, Reference,
+Champion und Persistenz **auf denselben erfolgreich aufgenommenen Tagen**. Curve
+und Fallback werden zusätzlich getrennt ausgewiesen. Aufnahmeausfälle und längste
+wirklich sequenzielle OOS-Reihe werden sichtbar; alte 16-Uhr-Ergebnisse oder
+retrospektive Nachrechnungen zählen nicht mit. Unendlicher Log Loss der Punktkontrolle
+wird explizit angezeigt, nicht durch ein willkürliches Epsilon beschönigt.
+
+`research_only=true`, `automatic_promotion=false`, `automatic_execution=false`.
+Mindestens 30 echte sequenzielle OOS-Tage plus bestandene Güte- und Provenienzkriterien
+bleiben Voraussetzung für jede separat zu genehmigende Promotion. Der neue Job trifft
+keine Handelsentscheidung und schreibt nicht in die Produktionsdatenbank.

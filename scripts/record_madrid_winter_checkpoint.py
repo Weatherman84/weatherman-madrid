@@ -14,6 +14,7 @@ from weatherman.catalog import trading_airports
 from weatherman.cockpit_data import read_projection
 from weatherman.db import DailyActual, Forecast, ForecastSnapshot, ForecastVariantSnapshot, HourlyForecast, MarketSnapshot, Observation, TafReport
 from weatherman.model_calibration_capture import plain
+from weatherman.madrid_v11_early13 import prepare_sources
 from weatherman.providers import polymarket_prices
 from weatherman.research_wmp.archive import encode, seal, write_once
 from weatherman.winter_checkpoint import (
@@ -54,12 +55,19 @@ def main():
     if args.mode == 'auto':
         if local.month in MONTHS:
             activation(root, now)
-        wanted = due(now) and not (root/'forecasts'/(day+'.json')).exists()
+        wanted = due(now) and not any((root/k/(day+'.json')).exists() for k in ('forecasts','gaps'))
         pending = [f for f in records(root,'forecasts') if f['target_date'] < day
                    and f['target_date'] not in {o['target_date'] for o in records(root,'outcomes')}]
         settle = 6 <= local.hour < 10 and bool(pending)
         if wanted or settle:
             try:
+                v11_source = None
+                if wanted:
+                    try:
+                        v11_source = {'status':'prepared', 'prepared':prepare_sources(day)}
+                    except Exception as exc:
+                        v11_source = {'status':'unavailable', 'reason':getattr(exc,'reason','model_source_unavailable'),
+                                      'error_class':type(exc).__name__}
                 url = os.environ['DATABASE_URL']
                 if url.startswith(('postgres://','postgresql://')):
                     url = 'postgresql+psycopg://'+url.split('://',1)[1]
@@ -77,7 +85,7 @@ def main():
                             except Exception as exc:
                                 market = {'status':'unavailable', 'error_class':type(exc).__name__, 'rows':[]}
                             status = record_forecast(root,inputs,market,run_id=run_id,
-                                code_revision=os.environ.get('WINTER_CODE_REVISION','local'))
+                                code_revision=os.environ.get('WINTER_CODE_REVISION','local'),v11_source=v11_source)
                         if settle:
                             for f in pending:
                                 actual = rows(connection,"SELECT max_temp_c FROM daily_actuals WHERE airport='LEMD' "
