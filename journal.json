@@ -18,7 +18,7 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 17,
-  "generated_at": "2026-12-19T15:13:49.630142+00:00",
+  "generated_at": "2026-12-19T21:43:48.678324+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
@@ -54,10 +54,7 @@
     "unique_eham_recorded_days": 17
   },
   "last_operation": {
-    "prediction_sha256": "f0090f729a0204c0ceff9246a152452b3d54db05ec3aec5d0d124a4c16d4c5cc",
-    "quotes": 11,
-    "release_recommendation": "NO_RELEASE",
-    "status": "paired_weather_prediction",
+    "status": "no_unrecorded_slot_in_window",
     "trades": 0
   },
   "missed_slots": 0,
