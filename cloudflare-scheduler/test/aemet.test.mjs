@@ -402,3 +402,37 @@ test("forward shadow journal accepts the bounded five MB publication budget", as
   ), env);
   assert.equal(response.status, 200);
 });
+
+test("daily analysis mirror accepts the current 13 MiB audit without changing bytes", async () => {
+  const source = JSON.stringify({
+    airport: "LEMD", classification: "READ-ONLY DAILY ANALYSIS EXPORT",
+    contains_credentials: false, writes_production_database: false, research_only: true,
+    generated_at: "2026-12-19T23:13:21.042113+00:00",
+    actuals: [{ target_date: "2026-12-19", is_final_station_actual: true }],
+  }).padEnd(13 * 1024 * 1024, " ");
+  const kv = new KV();
+  const env = { AEMET_HOT: kv, DAILY_ANALYSIS_PUBLISH_TOKEN: "test-only" };
+  const response = await worker.fetch(new Request(
+    "https://worker.test/internal/publish-daily-analysis", {
+      method: "POST", headers: { Authorization: "Bearer test-only" }, body: source,
+    }), env);
+  assert.equal(response.status, 200);
+  const receipt = await response.json();
+  assert.equal(receipt.size_bytes, 13 * 1024 * 1024);
+  const latest = await worker.fetch(new Request("https://worker.test/daily-analysis-latest.json"), env);
+  assert.equal(await latest.text(), source);
+  const expected = Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source))).toString("hex");
+  assert.equal(receipt.sha256, expected);
+});
+
+test("daily analysis mirror keeps a hard 20 MiB ceiling and preserves prior data", async () => {
+  const kv = new KV();
+  const env = { AEMET_HOT: kv, DAILY_ANALYSIS_PUBLISH_TOKEN: "test-only" };
+  const response = await worker.fetch(new Request(
+    "https://worker.test/internal/publish-daily-analysis", {
+      method: "POST", headers: { Authorization: "Bearer test-only" },
+      body: " ".repeat(20 * 1024 * 1024 + 1),
+    }), env);
+  assert.equal(response.status, 413);
+  assert.equal(kv.writes.length, 0);
+});

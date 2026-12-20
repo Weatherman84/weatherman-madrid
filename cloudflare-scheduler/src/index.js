@@ -13,7 +13,9 @@ const AEMET_LIVE_KEY = "aemet-live.json";
 const AEMET_TODAY_KEY = "aemet-today.json";
 const DAILY_ANALYSIS_LATEST_KEY = "daily-analysis-latest.json";
 const DAILY_ANALYSIS_META_KEY = "daily-analysis-publication.json";
-const DAILY_ANALYSIS_MAX_BYTES = 5 * 1024 * 1024;
+// The full seven-day audit export now exceeds 13 MB. Stay below the KV
+// per-value limit of 25 MiB, retaining an explicit authenticated upload bound.
+const DAILY_ANALYSIS_MAX_BYTES = 20 * 1024 * 1024;
 const DAILY_ANALYSIS_ARCHIVE_TTL_SECONDS = 90 * 24 * 60 * 60;
 const FORWARD_SHADOW_JOURNAL_KEY = "forward-shadow-journal.json";
 const FORWARD_SHADOW_META_KEY = "forward-shadow-publication.json";

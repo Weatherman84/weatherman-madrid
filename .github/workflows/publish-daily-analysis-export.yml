@@ -68,6 +68,9 @@ jobs:
           retention-days: 14
       - name: Mirror the same validated bytes to Cloudflare KV
         id: mirror
+        # Pages must still deploy if the secondary KV publication fails.
+        # The deploy verification checks the configured mirror and reports failure.
+        continue-on-error: true
         shell: bash
         env:
           MIRROR_BASE_URL: ${{ vars.AEMET_PUBLIC_BASE_URL }}
@@ -79,6 +82,7 @@ jobs:
             echo '{"status":"not_configured","production_database_queries":0}'
             exit 0
           fi
+          echo "configured=true" >> "$GITHUB_OUTPUT"
           curl --fail --silent --show-error \
             -X POST "${MIRROR_BASE_URL%/}/internal/publish-daily-analysis" \
             -H "Authorization: Bearer ${PUBLISH_TOKEN}" \
@@ -86,7 +90,11 @@ jobs:
             --data-binary @_site/daily-analysis-latest.json \
             --output /tmp/mirror-publication.json
           python -c 'import json, os; p=json.load(open("/tmp/mirror-publication.json")); assert p["sha256"] == os.environ["EXPECTED_SHA256"]; print(p)'
-          echo "configured=true" >> "$GITHUB_OUTPUT"
+      - name: Record secondary mirror failure without blocking Pages
+        if: steps.mirror.outcome == 'failure'
+        run: |
+          echo "::warning::Cloudflare KV upload failed. Publishing GitHub Pages independently; final verification retains mirror failure visibility."
+          echo "Cloudflare KV upload failed; GitHub Pages publication continues. See final endpoint verification." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/configure-pages@v5
         with:
           enablement: true
