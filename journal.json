@@ -18,16 +18,16 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 22,
-  "generated_at": "2026-12-24T14:40:47.187856+00:00",
+  "generated_at": "2026-12-24T15:13:05.947726+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
     "interpretation": "recorded weather pairs only; outcomes and activation slot plan not supplied",
     "invalid_archives": 0,
     "minimum_days_alone_is_release": false,
-    "paired_predictions": 87,
+    "paired_predictions": 88,
     "planned_slot_coverage": null,
-    "predictions_without_complete_market_data": 87,
+    "predictions_without_complete_market_data": 88,
     "predictions_without_market_archive": 0,
     "recorded_dates": [
       "2026-12-03",
@@ -59,7 +59,7 @@
     "unique_eham_recorded_days": 22
   },
   "last_operation": {
-    "prediction_sha256": "fa6ff55020859bd82dbdd333279d37648e9dadff3664c9e32df544b5c97ff5fe",
+    "prediction_sha256": "ed1c14bccd44415aa20e9e58e60f69e5f5111d0636263bfe6e2ba940ea84ed64",
     "quotes": 11,
     "release_recommendation": "NO_RELEASE",
     "status": "paired_weather_prediction",
@@ -70,7 +70,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 1,
+  "pending_slots": 0,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -860,12 +860,12 @@
       "checkpoint_local": "2026-12-24T16:25:00+01:00",
       "checkpoint_utc": "2026-12-24T15:25:00+00:00",
       "minutes_before_expected_peak": 30,
-      "prediction_sha256": null,
-      "status": "pending",
+      "prediction_sha256": "ed1c14bccd44415aa20e9e58e60f69e5f5111d0636263bfe6e2ba940ea84ed64",
+      "status": "recorded",
       "target_date": "2026-12-24"
     }
   ],
-  "recorded_slots": 87,
+  "recorded_slots": 88,
   "research_only": true,
   "schema_version": "eham_capture_operations_v1",
   "scored_oos_days": 0,
