@@ -18,16 +18,16 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 22,
-  "generated_at": "2026-12-24T13:43:04.072807+00:00",
+  "generated_at": "2026-12-24T14:14:11.721058+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
     "interpretation": "recorded weather pairs only; outcomes and activation slot plan not supplied",
     "invalid_archives": 0,
     "minimum_days_alone_is_release": false,
-    "paired_predictions": 85,
+    "paired_predictions": 86,
     "planned_slot_coverage": null,
-    "predictions_without_complete_market_data": 85,
+    "predictions_without_complete_market_data": 86,
     "predictions_without_market_archive": 0,
     "recorded_dates": [
       "2026-12-03",
@@ -59,7 +59,7 @@
     "unique_eham_recorded_days": 22
   },
   "last_operation": {
-    "prediction_sha256": "da079a6d1ed8cedfbd117711464700358a30ebc847cc53ff8147cd62c66554f3",
+    "prediction_sha256": "e10e1a4cea8158177384b9e705db994dee4321594563abbb4879b516e42a0220",
     "quotes": 11,
     "release_recommendation": "NO_RELEASE",
     "status": "paired_weather_prediction",
@@ -70,7 +70,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 3,
+  "pending_slots": 2,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -842,8 +842,8 @@
       "checkpoint_local": "2026-12-24T15:25:00+01:00",
       "checkpoint_utc": "2026-12-24T14:25:00+00:00",
       "minutes_before_expected_peak": 90,
-      "prediction_sha256": null,
-      "status": "pending",
+      "prediction_sha256": "e10e1a4cea8158177384b9e705db994dee4321594563abbb4879b516e42a0220",
+      "status": "recorded",
       "target_date": "2026-12-24"
     },
     {
@@ -865,7 +865,7 @@
       "target_date": "2026-12-24"
     }
   ],
-  "recorded_slots": 85,
+  "recorded_slots": 86,
   "research_only": true,
   "schema_version": "eham_capture_operations_v1",
   "scored_oos_days": 0,
