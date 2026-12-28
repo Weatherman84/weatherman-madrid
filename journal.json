@@ -18,7 +18,7 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 25,
-  "generated_at": "2026-12-27T18:27:40.129480+00:00",
+  "generated_at": "2026-12-28T06:14:56.348543+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
@@ -70,7 +70,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 0,
+  "pending_slots": 4,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -971,6 +971,42 @@
       "prediction_sha256": "d2ac26c09830d00d6d642a4e7ee70fe258c5858de013ff167613d44e11d5cfb3",
       "status": "recorded",
       "target_date": "2026-12-27"
+    },
+    {
+      "checkpoint": "W60 Peak -120m",
+      "checkpoint_local": "2026-12-28T14:55:00+01:00",
+      "checkpoint_utc": "2026-12-28T13:55:00+00:00",
+      "minutes_before_expected_peak": 120,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-28"
+    },
+    {
+      "checkpoint": "W60 Peak -90m",
+      "checkpoint_local": "2026-12-28T15:25:00+01:00",
+      "checkpoint_utc": "2026-12-28T14:25:00+00:00",
+      "minutes_before_expected_peak": 90,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-28"
+    },
+    {
+      "checkpoint": "W60 Peak -60m",
+      "checkpoint_local": "2026-12-28T15:55:00+01:00",
+      "checkpoint_utc": "2026-12-28T14:55:00+00:00",
+      "minutes_before_expected_peak": 60,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-28"
+    },
+    {
+      "checkpoint": "W60 Peak -30m",
+      "checkpoint_local": "2026-12-28T16:25:00+01:00",
+      "checkpoint_utc": "2026-12-28T15:25:00+00:00",
+      "minutes_before_expected_peak": 30,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-28"
     }
   ],
   "recorded_slots": 100,
