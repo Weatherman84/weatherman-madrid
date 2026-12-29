@@ -18,7 +18,7 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 26,
-  "generated_at": "2026-12-28T18:25:52.077712+00:00",
+  "generated_at": "2026-12-29T02:06:03.786911+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
@@ -71,7 +71,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 0,
+  "pending_slots": 4,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -1008,6 +1008,42 @@
       "prediction_sha256": "8fd223cc4462986016dd70f18f4c3e25ebd2e5981f4ec74add1ef1ed2f47ec42",
       "status": "recorded",
       "target_date": "2026-12-28"
+    },
+    {
+      "checkpoint": "W60 Peak -120m",
+      "checkpoint_local": "2026-12-29T14:55:00+01:00",
+      "checkpoint_utc": "2026-12-29T13:55:00+00:00",
+      "minutes_before_expected_peak": 120,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-29"
+    },
+    {
+      "checkpoint": "W60 Peak -90m",
+      "checkpoint_local": "2026-12-29T15:25:00+01:00",
+      "checkpoint_utc": "2026-12-29T14:25:00+00:00",
+      "minutes_before_expected_peak": 90,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-29"
+    },
+    {
+      "checkpoint": "W60 Peak -60m",
+      "checkpoint_local": "2026-12-29T15:55:00+01:00",
+      "checkpoint_utc": "2026-12-29T14:55:00+00:00",
+      "minutes_before_expected_peak": 60,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-29"
+    },
+    {
+      "checkpoint": "W60 Peak -30m",
+      "checkpoint_local": "2026-12-29T16:25:00+01:00",
+      "checkpoint_utc": "2026-12-29T15:25:00+00:00",
+      "minutes_before_expected_peak": 30,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2026-12-29"
     }
   ],
   "recorded_slots": 104,
