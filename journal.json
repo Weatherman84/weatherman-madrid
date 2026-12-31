@@ -17,17 +17,17 @@
   },
   "automatic_execution": false,
   "automatic_promotion": false,
-  "distinct_qualifying_eham_days": 28,
-  "generated_at": "2026-12-31T00:07:44.550505+00:00",
+  "distinct_qualifying_eham_days": 29,
+  "generated_at": "2026-12-31T13:40:43.119259+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
     "interpretation": "recorded weather pairs only; outcomes and activation slot plan not supplied",
     "invalid_archives": 0,
     "minimum_days_alone_is_release": false,
-    "paired_predictions": 112,
+    "paired_predictions": 113,
     "planned_slot_coverage": null,
-    "predictions_without_complete_market_data": 112,
+    "predictions_without_complete_market_data": 113,
     "predictions_without_market_archive": 0,
     "recorded_dates": [
       "2026-12-03",
@@ -57,15 +57,19 @@
       "2026-12-27",
       "2026-12-28",
       "2026-12-29",
-      "2026-12-30"
+      "2026-12-30",
+      "2026-12-31"
     ],
     "release_recommendation": "NO_RELEASE",
     "research_only": true,
     "scored_oos_days": 0,
-    "unique_eham_recorded_days": 28
+    "unique_eham_recorded_days": 29
   },
   "last_operation": {
-    "status": "no_unrecorded_slot_in_window",
+    "prediction_sha256": "90b9a90d9389b1d0ebb5ac4cc54d1f421edbf9730af9e5c02b470d69dd4ca4e0",
+    "quotes": 11,
+    "release_recommendation": "NO_RELEASE",
+    "status": "paired_weather_prediction",
     "trades": 0
   },
   "missed_slots": 0,
@@ -73,7 +77,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 4,
+  "pending_slots": 3,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -1088,8 +1092,8 @@
       "checkpoint_local": "2026-12-31T14:55:00+01:00",
       "checkpoint_utc": "2026-12-31T13:55:00+00:00",
       "minutes_before_expected_peak": 120,
-      "prediction_sha256": null,
-      "status": "pending",
+      "prediction_sha256": "90b9a90d9389b1d0ebb5ac4cc54d1f421edbf9730af9e5c02b470d69dd4ca4e0",
+      "status": "recorded",
       "target_date": "2026-12-31"
     },
     {
@@ -1120,7 +1124,7 @@
       "target_date": "2026-12-31"
     }
   ],
-  "recorded_slots": 112,
+  "recorded_slots": 113,
   "research_only": true,
   "schema_version": "eham_capture_operations_v1",
   "scored_oos_days": 0,
