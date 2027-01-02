@@ -18,7 +18,7 @@
   "automatic_execution": false,
   "automatic_promotion": false,
   "distinct_qualifying_eham_days": 30,
-  "generated_at": "2027-01-01T21:45:33.444498+00:00",
+  "generated_at": "2027-01-02T00:15:16.704598+00:00",
   "inventory": {
     "automatic_execution": false,
     "automatic_promotion": false,
@@ -75,7 +75,7 @@
   "missing_plan_expected_slots": 0,
   "model_release": false,
   "operations_code_sha256": "c8d0b2bc5fc7b543c5bfc562aba3946e617122e310ebb3fa0bba6c0f83ed062a",
-  "pending_slots": 0,
+  "pending_slots": 4,
   "planned_slots": [
     {
       "checkpoint": "W60 Peak -120m",
@@ -1156,6 +1156,42 @@
       "prediction_sha256": "8eae7e9405a6c5eaa7e3d2146c640446c6feaad643087f93ed753aa075276fc3",
       "status": "recorded",
       "target_date": "2027-01-01"
+    },
+    {
+      "checkpoint": "W60 Peak -120m",
+      "checkpoint_local": "2027-01-02T14:55:00+01:00",
+      "checkpoint_utc": "2027-01-02T13:55:00+00:00",
+      "minutes_before_expected_peak": 120,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2027-01-02"
+    },
+    {
+      "checkpoint": "W60 Peak -90m",
+      "checkpoint_local": "2027-01-02T15:25:00+01:00",
+      "checkpoint_utc": "2027-01-02T14:25:00+00:00",
+      "minutes_before_expected_peak": 90,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2027-01-02"
+    },
+    {
+      "checkpoint": "W60 Peak -60m",
+      "checkpoint_local": "2027-01-02T15:55:00+01:00",
+      "checkpoint_utc": "2027-01-02T14:55:00+00:00",
+      "minutes_before_expected_peak": 60,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2027-01-02"
+    },
+    {
+      "checkpoint": "W60 Peak -30m",
+      "checkpoint_local": "2027-01-02T16:25:00+01:00",
+      "checkpoint_utc": "2027-01-02T15:25:00+00:00",
+      "minutes_before_expected_peak": 30,
+      "prediction_sha256": null,
+      "status": "pending",
+      "target_date": "2027-01-02"
     }
   ],
   "recorded_slots": 120,
